@@ -1,0 +1,93 @@
+.booking-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0;
+}
+
+@media (min-width: 900px) {
+  .booking-layout {
+    grid-template-columns: 1fr 1fr;
+    padding: 0 8px;
+  }
+}
+
+.summary-box {
+  background: #f8fafc;
+  border-radius: 12px;
+  padding: 12px 16px;
+  margin: 8px 0 14px;
+
+  div { display: flex; justify-content: space-between; padding: 4px 0; font-size: 14px; }
+  strong { font-size: 16px; }
+
+  .minus strong { color: #dc2626; }
+
+  .total {
+    border-top: 1px dashed #cbd5e1;
+    margin-top: 6px;
+    padding-top: 10px;
+    font-weight: 600;
+    strong { font-size: 19px; }
+  }
+}
+
+.conflict-text { font-size: 13px; margin: -6px 0 10px; }
+
+.cal-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-bottom: 10px;
+}
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+
+.cal-cell {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: #dcfce7;
+  color: #166534;
+  font-size: 12px;
+
+  &.busy {
+    background: #fee2e2;
+    color: #991b1b;
+  }
+}
+
+.legend {
+  display: flex;
+  gap: 16px;
+  margin-top: 12px;
+  font-size: 12px;
+  color: #6b7280;
+
+  .dot {
+    display: inline-block;
+    width: 10px; height: 10px; border-radius: 50%;
+    margin-right: 6px;
+    vertical-align: middle;
+    &.free { background: #22c55e; }
+    &.busy { background: #ef4444; }
+  }
+}
+
+@media (max-width: 576px) {
+  .cal-grid { gap: 4px; }
+  .cal-cell { font-size: 11px; border-radius: 6px; }
+}
+
+.select-first {
+  color: #9ca3af;
+  font-size: 13px;
+  text-align: center;
+  margin: 8px 0 0;
+}

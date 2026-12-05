@@ -1,0 +1,78 @@
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+
+.booking-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid #f1f5f9;
+  flex-wrap: wrap;
+
+  &:last-child { border-bottom: none; }
+}
+
+.bi-main { flex: 1 1 260px; min-width: 0; }
+.bi-moto { font-weight: 600; overflow-wrap: anywhere; }
+.bi-customer { font-size: 13px; color: #374151; margin-top: 2px; }
+.bi-contact { font-size: 12px; color: #6b7280; margin-top: 2px; overflow-wrap: anywhere; .chan { font-weight: 600; margin-right: 6px; color: #4f46e5; } }
+.bi-period { font-size: 12px; color: #6b7280; margin-top: 2px; }
+.bi-money { font-size: 13px; margin-top: 4px; font-weight: 600; .muted { font-weight: 400; color: #9ca3af; } }
+.bi-holder { font-size: 12px; color: #6b7280; margin-top: 4px; strong { color: #7c3aed; } }
+
+.bi-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+.bi-badges { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.bi-buttons { display: flex; gap: 8px; }
+
+@media (max-width: 576px) {
+  .bi-actions { width: 100%; flex-direction: row; justify-content: space-between; align-items: center; flex-wrap: wrap; }
+  .bi-badges { justify-content: flex-start; }
+}
+
+/* ---------- modal ---------- */
+.modal-moto { font-weight: 700; font-size: 16px; margin-bottom: 4px; overflow-wrap: anywhere; }
+.modal-hint { font-size: 13px; color: #6b7280; margin: 0 0 14px; }
+.err { font-size: 13px; margin: 0 0 8px; }
+
+.calc-box {
+  background: #f8fafc;
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin: 4px 0 12px;
+  div { display: flex; justify-content: space-between; padding: 4px 0; font-size: 14px; }
+  strong { font-size: 16px; }
+}
+
+.change-row {
+  padding: 12px 0;
+  border-bottom: 1px solid #f1f5f9;
+
+  .c-label { font-size: 12px; color: #6b7280; margin-bottom: 4px; }
+  .c-values {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 15px;
+    ion-icon { color: #9ca3af; flex-shrink: 0; }
+    .before { color: #dc2626; text-decoration: line-through; overflow-wrap: anywhere; }
+    .after { color: #16a34a; font-weight: 600; overflow-wrap: anywhere; }
+  }
+}
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  padding: 8px 12px;
+  ion-button { flex: 0 1 auto; }
+}
+
+@media (max-width: 576px) {
+  .modal-actions ion-button { flex: 1; }
+}

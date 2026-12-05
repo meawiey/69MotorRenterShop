@@ -1,0 +1,35 @@
+.result-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-bottom: 12px;
+  font-size: 14px;
+
+  .ok strong { color: #16a34a; }
+  .bad strong { color: #dc2626; }
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.result-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+}
+
+.result-card {
+  background: #f8fafc;
+  border-radius: 12px;
+  padding: 14px;
+  text-align: center;
+
+  ion-icon { font-size: 26px; color: #6366f1; }
+  .r-name { font-weight: 600; margin-top: 6px; }
+  .r-plate { font-size: 12px; color: #6b7280; }
+  .r-price { font-size: 13px; margin: 6px 0; }
+}

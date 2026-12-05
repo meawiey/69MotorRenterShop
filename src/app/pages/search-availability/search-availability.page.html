@@ -1,0 +1,42 @@
+<app-page-header icon="search-outline" [title]="'SEARCH.TITLE' | translate" [subtitle]="'SEARCH.SUBTITLE' | translate" gradient="linear-gradient(135deg, #3b82f6, #06b6d4)"></app-page-header>
+
+<div class="section-card">
+  <div class="two-col">
+    <ion-item fill="outline" class="fld">
+      <app-be-date-input [(ngModel)]="startDate" [label]="'SEARCH.PICKUP_DATETIME' | translate"></app-be-date-input>
+    </ion-item>
+    <ion-item fill="outline" class="fld">
+      <app-be-date-input [(ngModel)]="endDate" [label]="'SEARCH.RETURN_DATETIME' | translate"></app-be-date-input>
+    </ion-item>
+  </div>
+  <ion-button expand="block" (click)="search()">
+    <ion-icon name="search-outline" slot="start"></ion-icon>
+    {{ 'SEARCH.SEARCH_BTN' | translate }}
+  </ion-button>
+</div>
+
+<div class="section-card" *ngIf="searched">
+  <div class="result-summary">
+    <span>{{ 'SEARCH.TOTAL' | translate }}: <strong>{{ results.length }}</strong></span>
+    <span class="ok">{{ 'SEARCH.AVAILABLE' | translate }}: <strong>{{ availableCount }}</strong></span>
+    <span class="bad">{{ 'SEARCH.NOT_AVAILABLE' | translate }}: <strong>{{ notAvailableCount }}</strong></span>
+  </div>
+
+  <div class="filters">
+    <ion-chip [outline]="activeFilter!=='all'" (click)="activeFilter='all'">{{ 'SEARCH.ALL' | translate }}</ion-chip>
+    <ion-chip [outline]="activeFilter!=='available'" color="success" (click)="activeFilter='available'">{{ 'SEARCH.AVAILABLE' | translate }}</ion-chip>
+    <ion-chip [outline]="activeFilter!=='not'" color="danger" (click)="activeFilter='not'">{{ 'SEARCH.NOT_AVAILABLE' | translate }}</ion-chip>
+  </div>
+
+  <div class="result-grid">
+    <div class="result-card" *ngFor="let r of filteredResults">
+      <ion-icon name="bicycle-outline"></ion-icon>
+      <div class="r-name">{{ r.model }}</div>
+      <div class="r-plate">{{ r.plate }}</div>
+      <div class="r-price">{{ r.pricePerDay | number }} {{ 'SEARCH.PER_DAY' | translate }}</div>
+      <ion-badge [color]="r.isAvailable ? 'success' : 'danger'">
+        {{ (r.isAvailable ? 'SEARCH.AVAILABLE' : 'SEARCH.NOT_AVAILABLE') | translate }}
+      </ion-badge>
+    </div>
+  </div>
+</div>

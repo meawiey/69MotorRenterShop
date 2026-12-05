@@ -1,0 +1,82 @@
+<app-page-header icon="list-outline" [title]="'STATUS_PAGE.TITLE' | translate" [subtitle]="today | beDate" gradient="linear-gradient(135deg, #0ea5e9, #22c55e)"></app-page-header>
+
+<div class="ion-text-center" *ngIf="loading"><ion-spinner name="crescent"></ion-spinner></div>
+
+<ng-container *ngIf="!loading">
+  <div class="section-card toolbar-card">
+    <div class="filters">
+      <ion-chip *ngFor="let f of filters" [outline]="filter !== f" (click)="setFilter(f)">
+        {{ ('STATUS_PAGE.FILTER_' + f.toUpperCase()) | translate }} ({{ count(f) }})
+      </ion-chip>
+    </div>
+    <div class="month-nav">
+      <ion-button fill="clear" size="small" (click)="prevMonth()"><ion-icon name="chevron-back-outline" slot="icon-only"></ion-icon></ion-button>
+      <strong>{{ monthLabel }}</strong>
+      <ion-button fill="clear" size="small" (click)="nextMonth()"><ion-icon name="chevron-forward-outline" slot="icon-only"></ion-icon></ion-button>
+    </div>
+  </div>
+
+  <div class="group" *ngFor="let g of groups">
+    <h2 class="group-title">
+      <span class="status-dot" [ngClass]="g.dot"></span>{{ g.titleKey | translate }} ({{ g.rows.length }})
+    </h2>
+
+    <div class="empty-text" *ngIf="g.rows.length === 0">{{ 'STATUS_PAGE.EMPTY' | translate }}</div>
+
+    <div class="card-grid">
+      <div class="section-card moto-card" *ngFor="let r of g.rows">
+        <div class="mc-head">
+          <ion-icon name="bicycle-outline"></ion-icon>
+          <div class="mc-title">
+            <a class="mc-name" [routerLink]="['/motorcycles', r.moto.id]">{{ r.moto.model }}</a>
+            <div class="mc-plate">{{ r.moto.plate }} · {{ r.moto.color }}</div>
+          </div>
+          <ion-badge [color]="r.status === 'available' ? 'success' : (r.status === 'repair' ? 'danger' : 'primary')">
+            {{ ('MOTO.STATUS_' + r.status.toUpperCase()) | translate }}
+          </ion-badge>
+        </div>
+
+        <div class="tags" *ngIf="r.pickup || r.ret">
+          <ion-badge color="tertiary" *ngIf="r.pickup">{{ 'STATUS_PAGE.FILTER_PICKUP' | translate }}</ion-badge>
+          <ion-badge color="medium" *ngIf="r.ret">{{ 'STATUS_PAGE.FILTER_RETURN' | translate }}</ion-badge>
+        </div>
+
+        <!-- รายละเอียดการจองวันนี้ (ไม่มีการจอง = ไม่แสดง) -->
+        <div class="booking-box" *ngIf="r.booking as b">
+          <div class="bb-title">{{ 'STATUS_PAGE.TODAY_BOOKING' | translate }}</div>
+          <div class="bb-line" *ngIf="b.customerName"><ion-icon name="person-outline"></ion-icon>{{ b.customerName }}</div>
+          <div class="bb-line" *ngIf="b.contactChannel || b.contactDetail">
+            <ion-icon name="call-outline"></ion-icon>
+            <span><strong *ngIf="b.contactChannel">{{ contactLabelKey(b.contactChannel) | translate }}</strong> {{ b.contactDetail }}</span>
+          </div>
+          <div class="bb-period">{{ b.startDate | beDate }} {{ b.startTime }} → {{ b.endDate | beDate }} {{ b.endTime }}</div>
+          <div class="bb-money">
+            <span>฿{{ b.totalAmount | number }}</span>
+            <span class="muted" *ngIf="b.deposit"> · {{ 'STATUS_PAGE.DEPOSIT' | translate }} ฿{{ b.deposit | number }}</span>
+          </div>
+          <div class="bb-pay">
+            <ion-badge *ngIf="!b.paid" color="warning">{{ 'STATUS_PAGE.NOT_PAID' | translate }}</ion-badge>
+            <ion-badge *ngIf="b.paid" color="success">{{ 'PAYMENTS.PAID' | translate }}</ion-badge>
+            <ion-badge *ngIf="b.paid" color="tertiary">{{ 'PAYMENTS.PAID_BY' | translate:{ who: (receiverLabelKey(b.receivedBy) | translate) } }}</ion-badge>
+          </div>
+        </div>
+        <div class="no-booking" *ngIf="!r.booking">{{ 'STATUS_PAGE.NO_BOOKING_TODAY' | translate }}</div>
+
+        <!-- ปฏิทินของรถคันนี้: แดง = มีการจอง เขียว = ว่าง -->
+        <div class="mini-cal">
+          <div class="dow" *ngFor="let w of weekdays">{{ w }}</div>
+          <div class="cell" *ngFor="let c of r.cells"
+               [class.blank]="!c.iso" [class.busy]="c.busy" [class.free]="c.iso && !c.busy" [class.today]="c.today">
+            {{ c.n || '' }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="legend section-card">
+    <span><i class="dot free"></i>{{ 'SCHEDULE.AVAILABLE' | translate }}</span>
+    <span><i class="dot busy"></i>{{ 'SCHEDULE.BUSY' | translate }}</span>
+    <span><i class="dot today"></i>{{ 'SCHEDULE.TODAY' | translate }}</span>
+  </div>
+</ng-container>

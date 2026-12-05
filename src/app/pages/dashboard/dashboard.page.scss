@@ -1,0 +1,72 @@
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin: 0 16px 16px;
+
+  ion-icon { font-size: 22px; }
+}
+
+@media (min-width: 700px) {
+  .stat-grid { grid-template-columns: repeat(5, 1fr); }
+}
+
+@media (max-width: 699px) {
+  /* 5 การ์ด: ใบสุดท้ายกินเต็มแถวบนมือถือ ไม่ให้เหลือช่องว่าง */
+  .stat-grid .stat-card:last-child { grid-column: 1 / -1; }
+}
+
+.section-card h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  margin-top: 0;
+}
+
+.empty-text {
+  color: #9ca3af;
+  font-size: 14px;
+  padding: 12px 0;
+}
+
+.schedule-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #f1f5f9;
+  flex-wrap: wrap;
+
+  .time { font-weight: 600; }
+  .moto { color: #374151; }
+  .customer { color: #9ca3af; font-size: 13px; }
+}
+
+.insurance-card {
+  border-left: 4px solid #f59e0b;
+}
+
+.insurance-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #f1f5f9;
+  flex-wrap: wrap;
+
+  ion-icon { color: #f59e0b; font-size: 18px; flex-shrink: 0; }
+  .info { flex: 1 1 180px; min-width: 0; }
+  .moto { font-weight: 600; color: #374151; overflow-wrap: anywhere; }
+  .expiry { color: #6b7280; font-size: 12px; margin-top: 2px; }
+  ion-badge { white-space: nowrap; }
+
+  &.expired ion-icon { color: #ef4444; }
+}
+
+@media (max-width: 576px) {
+  .stat-grid { margin: 0 12px 12px; gap: 10px; }
+  .insurance-row ion-badge { margin-left: 28px; }
+  .schedule-row .moto { flex: 1 1 100%; }
+}
+.kind-tag { margin-left: 6px; font-size: 10px; vertical-align: middle; }

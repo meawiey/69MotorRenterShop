@@ -1,0 +1,19 @@
+<app-page-header icon="bicycle-outline" [title]="'MOTO.SELECT_MOTO' | translate" gradient="linear-gradient(135deg, #6366f1, #06b6d4)"></app-page-header>
+
+<div class="ion-text-center" *ngIf="loading"><ion-spinner name="crescent"></ion-spinner></div>
+
+<div class="section-card">
+  <div class="moto-row" *ngFor="let m of motos" (click)="open(m)">
+    <ion-icon name="bicycle-outline"></ion-icon>
+    <div class="moto-info">
+      <div class="moto-name">{{ m.model }}</div>
+      <div class="moto-sub">{{ m.plate }} · {{ m.color }}</div>
+    </div>
+    <ion-badge [color]="statusOf(m) === 'available' ? 'success' : (statusOf(m) === 'repair' ? 'danger' : 'primary')">
+      {{ ('MOTO.STATUS_' + statusOf(m).toUpperCase()) | translate }}
+    </ion-badge>
+    <ion-icon name="chevron-forward-outline" class="chev"></ion-icon>
+  </div>
+
+  <div *ngIf="!loading && motos.length === 0" class="empty-text">{{ 'STATUS_PAGE.EMPTY' | translate }}</div>
+</div>

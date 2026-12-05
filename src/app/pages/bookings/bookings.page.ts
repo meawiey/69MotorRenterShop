@@ -1,0 +1,335 @@
+import { BeDateInputComponent } from '../../components/be-date-input/be-date-input.component';
+import { BeDatePipe, formatBe, formatBeMonth } from '../../core/be-date.pipe';
+import { CommonModule } from '@angular/common';
+import { Component, OnInit } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import {
+  IonButton, IonIcon, IonBadge, IonSpinner, IonToast, IonChip, IonModal, IonHeader, IonToolbar,
+  IonTitle, IonButtons, IonContent, IonFooter, IonItem, IonInput, IonSelect, IonSelectOption, IonText,
+  AlertController
+} from '@ionic/angular/standalone';
+import { addIcons } from 'ionicons';
+import { receiptOutline, trashOutline, createOutline, closeOutline, arrowForwardOutline } from 'ionicons/icons';
+import { firstValueFrom } from 'rxjs';
+import { DataService } from '../../core/data.service';
+import { Booking, ContactChannel, ReceivedBy } from '../../models/booking.model';
+import { CONTACT_CHANNELS, RECEIVERS, contactLabelKey, receiverLabelKey } from '../../core/booking-options';
+import { daysBetween, rangesOverlap } from '../../core/date-utils';
+import { PageHeaderComponent } from '../../components/page-header/page-header.component';
+
+type Filter = 'all' | 'unpaid' | 'paid';
+type Kind = 'text' | 'money' | 'channel' | 'receiver' | 'date' | 'time';
+
+interface FormState {
+  customerName: string;
+  contactChannel: ContactChannel | '';
+  contactDetail: string;
+  startDate: string;
+  startTime: string;
+  endDate: string;
+  endTime: string;
+  pricePerDay: number | string;
+  deliveryFee: number | string;
+  discount: number | string;
+  deposit: number | string;
+  receivedBy: ReceivedBy | '';
+}
+
+interface Change {
+  label: string;
+  before: string;
+  after: string;
+}
+
+/** ฟิลด์ที่แก้ได้ และ label (i18n) ที่ใช้ตอนสรุปการเปลี่ยนแปลง */
+const FIELDS: { key: keyof FormState; label: string; kind: Kind }[] = [
+  { key: 'customerName', label: 'BOOKING.CUSTOMER_NAME', kind: 'text' },
+  { key: 'contactChannel', label: 'CONTACT.CHANNEL', kind: 'channel' },
+  { key: 'contactDetail', label: 'CONTACT.DETAIL', kind: 'text' },
+  { key: 'startDate', label: 'BOOKING.START_DATE', kind: 'date' },
+  { key: 'startTime', label: 'BOOKING.START_TIME', kind: 'time' },
+  { key: 'endDate', label: 'BOOKING.END_DATE', kind: 'date' },
+  { key: 'endTime', label: 'BOOKING.END_TIME', kind: 'time' },
+  { key: 'pricePerDay', label: 'BOOKING.PRICE_PER_DAY', kind: 'money' },
+  { key: 'deliveryFee', label: 'BOOKING.DELIVERY_FEE', kind: 'money' },
+  { key: 'discount', label: 'BOOKING.DISCOUNT', kind: 'money' },
+  { key: 'deposit', label: 'BOOKING.DEPOSIT', kind: 'money' },
+  { key: 'receivedBy', label: 'RECEIVER.RECEIVED_BY', kind: 'receiver' }
+];
+
+const num = (v: number | string | null | undefined) => Math.max(0, Number(v) || 0);
+
+@Component({
+  selector: 'app-bookings',
+  standalone: true,
+  imports: [BeDateInputComponent, BeDatePipe, 
+    CommonModule, FormsModule, TranslateModule,
+    IonButton, IonIcon, IonBadge, IonSpinner, IonToast, IonChip, IonModal, IonHeader, IonToolbar,
+    IonTitle, IonButtons, IonContent, IonFooter, IonItem, IonInput, IonSelect, IonSelectOption, IonText,
+    PageHeaderComponent
+  ],
+  templateUrl: './bookings.page.html',
+  styleUrls: ['./bookings.page.scss']
+})
+export class BookingsPage implements OnInit {
+  items: Booking[] = [];
+  loading = true;
+  filter: Filter = 'all';
+  toastKey = '';
+  showToast = false;
+
+  readonly channels = CONTACT_CHANNELS;
+  readonly receivers = RECEIVERS;
+  readonly contactLabelKey = contactLabelKey;
+  readonly receiverLabelKey = receiverLabelKey;
+
+  // ---- edit modal state ----
+  editing: Booking | null = null;
+  form!: FormState;
+  step: 'form' | 'review' = 'form';
+  changes: Change[] = [];
+  saving = false;
+
+  constructor(
+    private data: DataService,
+    private alertCtrl: AlertController,
+    private translate: TranslateService
+  ) {
+    addIcons({ receiptOutline, trashOutline, createOutline, closeOutline, arrowForwardOutline });
+  }
+
+  async ngOnInit() {
+    await this.load();
+  }
+
+  async load() {
+    this.loading = true;
+    try {
+      const all = await this.data.getAllBookings();
+      this.items = all.sort((a, b) =>
+        (b.startDate + b.startTime).localeCompare(a.startDate + a.startTime)
+      );
+    } finally {
+      this.loading = false;
+    }
+  }
+
+  get filtered(): Booking[] {
+    if (this.filter === 'paid') return this.items.filter((b) => b.paid);
+    if (this.filter === 'unpaid') return this.items.filter((b) => !b.paid);
+    return this.items;
+  }
+
+  count(f: Filter): number {
+    if (f === 'paid') return this.items.filter((b) => b.paid).length;
+    if (f === 'unpaid') return this.items.filter((b) => !b.paid).length;
+    return this.items.length;
+  }
+
+  private toast(key: string) {
+    this.toastKey = key;
+    this.showToast = true;
+  }
+
+  // =====================================================================
+  // ลบ
+  // =====================================================================
+  async remove(b: Booking) {
+    const t = await firstValueFrom(this.translate.get([
+      'BOOKINGS.CONFIRM_TITLE',
+      b.paid ? 'BOOKINGS.CONFIRM_PAID_MSG' : 'BOOKINGS.CONFIRM_MSG',
+      'BOOKINGS.DELETE',
+      'COMMON.CANCEL'
+    ]));
+
+    const alert = await this.alertCtrl.create({
+      header: t['BOOKINGS.CONFIRM_TITLE'],
+      message: t[b.paid ? 'BOOKINGS.CONFIRM_PAID_MSG' : 'BOOKINGS.CONFIRM_MSG'],
+      buttons: [
+        { text: t['COMMON.CANCEL'], role: 'cancel' },
+        {
+          text: t['BOOKINGS.DELETE'],
+          role: 'destructive',
+          handler: async () => {
+            await this.data.deleteBooking(b.id!);
+            this.items = this.items.filter((x) => x.id !== b.id);
+            this.toast('BOOKINGS.DELETED_OK');
+          }
+        }
+      ]
+    });
+    await alert.present();
+  }
+
+  // =====================================================================
+  // แก้ไข: ขั้นที่ 1 กรอกฟอร์ม -> ขั้นที่ 2 popup สรุปสิ่งที่จะเปลี่ยน -> ยืนยันแล้วค่อยบันทึก
+  // =====================================================================
+  private toForm(b: Booking): FormState {
+    return {
+      customerName: b.customerName ?? '',
+      contactChannel: b.contactChannel ?? '',
+      contactDetail: b.contactDetail ?? '',
+      startDate: b.startDate,
+      startTime: b.startTime,
+      endDate: b.endDate,
+      endTime: b.endTime,
+      pricePerDay: b.pricePerDay ?? 0,
+      deliveryFee: b.deliveryFee ?? 0,
+      discount: b.discount ?? 0,
+      deposit: b.deposit ?? 0,
+      receivedBy: b.receivedBy ?? ''
+    };
+  }
+
+  /** ค่าในฟอร์มหลังจัดรูป (trim, แปลงตัวเลข) เพื่อใช้เทียบและบันทึก */
+  private normalized(): FormState {
+    const f = this.form;
+    return {
+      customerName: (f.customerName || '').trim(),
+      contactChannel: f.contactChannel || '',
+      contactDetail: (f.contactDetail || '').trim(),
+      startDate: f.startDate,
+      startTime: f.startTime,
+      endDate: f.endDate,
+      endTime: f.endTime,
+      pricePerDay: num(f.pricePerDay),
+      deliveryFee: num(f.deliveryFee),
+      discount: num(f.discount),
+      deposit: num(f.deposit),
+      receivedBy: f.receivedBy || ''
+    };
+  }
+
+  openEdit(b: Booking) {
+    this.editing = b;
+    this.form = this.toForm(b);
+    this.step = 'form';
+    this.changes = [];
+  }
+
+  closeEdit() {
+    this.editing = null;
+    this.step = 'form';
+    this.saving = false;
+  }
+
+  get calcDays(): number {
+    return this.form?.startDate && this.form?.endDate ? daysBetween(this.form.startDate, this.form.endDate) : 0;
+  }
+
+  /** ยอดสุทธิ ไม่รวมมัดจำ (เหมือนหน้าจอง) */
+  get calcTotal(): number {
+    const f = this.form;
+    if (!f) return 0;
+    return Math.max(0, num(f.pricePerDay) * this.calcDays + num(f.deliveryFee) - num(f.discount));
+  }
+
+  get datesInvalid(): boolean {
+    return !this.form?.startDate || !this.form?.endDate || this.form.endDate < this.form.startDate;
+  }
+
+  /** รถคันเดียวกันถูกจองซ้อนกับรายการอื่น (ไม่นับตัวเอง) */
+  get hasConflict(): boolean {
+    if (!this.editing || this.datesInvalid) return false;
+    return this.items.some((o) =>
+      o.id !== this.editing!.id &&
+      o.motorcycleId === this.editing!.motorcycleId &&
+      rangesOverlap(this.form.startDate, this.form.endDate, o.startDate, o.endDate)
+    );
+  }
+
+  get canReview(): boolean {
+    return !this.datesInvalid && !this.hasConflict;
+  }
+
+  private fmt(kind: Kind, v: unknown): string {
+    const empty = this.translate.instant('BOOKINGS.EMPTY_VALUE');
+    if (kind === 'money') return '฿' + Number(v || 0).toLocaleString();
+    if (!v && v !== 0) return empty;
+    if (kind === 'channel') return this.translate.instant('CONTACT.' + String(v).toUpperCase());
+    if (kind === 'receiver') return this.translate.instant('RECEIVER.' + String(v).toUpperCase());
+    if (kind === 'date') return formatBe(String(v));
+    return String(v);
+  }
+
+  private buildChanges(): Change[] {
+    const b = this.editing!;
+    const orig = this.toForm(b) as any;
+    const cur = this.normalized() as any;
+    const out: Change[] = [];
+
+    for (const f of FIELDS) {
+      if (f.key === 'receivedBy' && !b.paid) continue; // ผู้รับเงินมีความหมายเมื่อรับเงินแล้วเท่านั้น
+      const before = f.kind === 'money' ? num(orig[f.key]) : orig[f.key];
+      if (before !== cur[f.key]) {
+        out.push({
+          label: this.translate.instant(f.label),
+          before: this.fmt(f.kind, before),
+          after: this.fmt(f.kind, cur[f.key])
+        });
+      }
+    }
+
+    // ค่าที่คำนวณใหม่ตามวันที่/ราคา
+    if (b.totalDays !== this.calcDays) {
+      out.push({
+        label: this.translate.instant('BOOKING.TOTAL_DAYS'),
+        before: `${b.totalDays} ${this.translate.instant('COMMON.DAYS')}`,
+        after: `${this.calcDays} ${this.translate.instant('COMMON.DAYS')}`
+      });
+    }
+    if (b.totalAmount !== this.calcTotal) {
+      out.push({
+        label: this.translate.instant('PAYMENTS.AMOUNT'),
+        before: this.fmt('money', b.totalAmount),
+        after: this.fmt('money', this.calcTotal)
+      });
+    }
+    return out;
+  }
+
+  review() {
+    if (!this.canReview) return;
+    this.changes = this.buildChanges();
+    this.step = 'review';
+  }
+
+  backToForm() {
+    this.step = 'form';
+  }
+
+  async confirmSave() {
+    if (!this.editing || this.changes.length === 0 || this.saving) return;
+    this.saving = true;
+    try {
+      const cur = this.normalized();
+      const payload: { [key: string]: any } = {
+        customerName: cur.customerName,
+        contactChannel: cur.contactChannel,
+        contactDetail: cur.contactDetail,
+        startDate: cur.startDate,
+        startTime: cur.startTime,
+        endDate: cur.endDate,
+        endTime: cur.endTime,
+        pricePerDay: cur.pricePerDay,
+        deliveryFee: cur.deliveryFee,
+        discount: cur.discount,
+        deposit: cur.deposit,
+        totalDays: this.calcDays,
+        totalAmount: this.calcTotal
+      };
+      if (this.editing.paid && cur.receivedBy) payload['receivedBy'] = cur.receivedBy;
+
+      await this.data.updateBooking(this.editing.id!, payload);
+      Object.assign(this.editing, payload);
+      this.items = [...this.items].sort((a, b) =>
+        (b.startDate + b.startTime).localeCompare(a.startDate + a.startTime)
+      );
+      this.closeEdit();
+      this.toast('BOOKINGS.SAVED_OK');
+    } finally {
+      this.saving = false;
+    }
+  }
+}

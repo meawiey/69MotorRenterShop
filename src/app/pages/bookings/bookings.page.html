@@ -1,0 +1,172 @@
+<app-page-header icon="receipt-outline" [title]="'BOOKINGS.TITLE' | translate" [subtitle]="'BOOKINGS.SUBTITLE' | translate" gradient="linear-gradient(135deg, #8b5cf6, #ec4899)"></app-page-header>
+
+<div class="ion-text-center" *ngIf="loading"><ion-spinner name="crescent"></ion-spinner></div>
+
+<div class="section-card" *ngIf="!loading">
+  <div class="filters">
+    <ion-chip [outline]="filter !== 'all'" (click)="filter = 'all'">{{ 'BOOKINGS.FILTER_ALL' | translate }} ({{ count('all') }})</ion-chip>
+    <ion-chip [outline]="filter !== 'unpaid'" color="warning" (click)="filter = 'unpaid'">{{ 'BOOKINGS.FILTER_UNPAID' | translate }} ({{ count('unpaid') }})</ion-chip>
+    <ion-chip [outline]="filter !== 'paid'" color="success" (click)="filter = 'paid'">{{ 'BOOKINGS.FILTER_PAID' | translate }} ({{ count('paid') }})</ion-chip>
+  </div>
+
+  <div class="empty-text" *ngIf="filtered.length === 0">{{ 'BOOKINGS.EMPTY' | translate }}</div>
+
+  <div class="booking-item" *ngFor="let b of filtered">
+    <div class="bi-main">
+      <div class="bi-moto">{{ b.motorcycleModel }} · {{ b.motorcyclePlate }}</div>
+      <div class="bi-customer" *ngIf="b.customerName">{{ b.customerName }}</div>
+      <div class="bi-contact" *ngIf="b.contactChannel || b.contactDetail">
+        <span class="chan" *ngIf="b.contactChannel">{{ contactLabelKey(b.contactChannel) | translate }}</span>
+        <span>{{ b.contactDetail }}</span>
+      </div>
+      <div class="bi-period">{{ b.startDate | beDate }} {{ b.startTime }} → {{ b.endDate | beDate }} {{ b.endTime }}</div>
+      <div class="bi-money">
+        <span>฿{{ b.totalAmount | number }}</span>
+        <span class="muted" *ngIf="b.discount"> · {{ 'BOOKING.DISCOUNT' | translate }} -฿{{ b.discount | number }}</span>
+        <span class="muted" *ngIf="b.deposit"> · {{ 'BOOKING.DEPOSIT' | translate }} ฿{{ b.deposit | number }}</span>
+      </div>
+      <div class="bi-holder" *ngIf="b.paid && b.deposit">
+        {{ 'BOOKINGS.DEPOSIT_HOLDER' | translate }}: <strong>{{ receiverLabelKey(b.receivedBy) | translate }}</strong>
+      </div>
+    </div>
+
+    <div class="bi-actions">
+      <div class="bi-badges">
+        <ion-badge [color]="b.paid ? 'success' : 'warning'">
+          {{ (b.paid ? 'PAYMENTS.PAID' : 'PAYMENTS.UNPAID') | translate }}
+        </ion-badge>
+        <ion-badge *ngIf="b.paid" color="tertiary">
+          {{ 'PAYMENTS.PAID_BY' | translate:{ who: (receiverLabelKey(b.receivedBy) | translate) } }}
+        </ion-badge>
+      </div>
+      <div class="bi-buttons">
+        <ion-button size="small" fill="outline" (click)="openEdit(b)">
+          <ion-icon name="create-outline" slot="start"></ion-icon>
+          {{ 'BOOKINGS.EDIT' | translate }}
+        </ion-button>
+        <ion-button size="small" fill="outline" color="danger" (click)="remove(b)">
+          <ion-icon name="trash-outline" slot="start"></ion-icon>
+          {{ 'BOOKINGS.DELETE' | translate }}
+        </ion-button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ แก้ไข + popup สรุปก่อนยืนยัน ============ -->
+<ion-modal class="edit-modal" [isOpen]="editing !== null" (didDismiss)="closeEdit()">
+  <ng-template>
+    <ion-header class="ion-no-border">
+      <ion-toolbar>
+        <ion-title>{{ (step === 'form' ? 'BOOKINGS.EDIT_TITLE' : 'BOOKINGS.CONFIRM_EDIT_TITLE') | translate }}</ion-title>
+        <ion-buttons slot="end">
+          <ion-button (click)="closeEdit()"><ion-icon name="close-outline" slot="icon-only"></ion-icon></ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content class="ion-padding" *ngIf="editing">
+      <div class="modal-moto">{{ editing.motorcycleModel }} · {{ editing.motorcyclePlate }}</div>
+
+      <!-- ขั้นที่ 1: ฟอร์ม -->
+      <div *ngIf="step === 'form'">
+        <p class="modal-hint">{{ 'BOOKINGS.MOTO_FIXED' | translate }}</p>
+
+        <ion-item fill="outline" class="fld">
+          <ion-input [(ngModel)]="form.customerName" [label]="'BOOKING.CUSTOMER_NAME' | translate" labelPlacement="floating"></ion-input>
+        </ion-item>
+
+        <div class="two-col">
+          <ion-item fill="outline" class="fld">
+            <ion-select [(ngModel)]="form.contactChannel" [label]="'CONTACT.CHANNEL' | translate" labelPlacement="floating" interface="popover">
+              <ion-select-option *ngFor="let c of channels" [value]="c">{{ ('CONTACT.' + c.toUpperCase()) | translate }}</ion-select-option>
+            </ion-select>
+          </ion-item>
+          <ion-item fill="outline" class="fld">
+            <ion-input [(ngModel)]="form.contactDetail" [label]="'CONTACT.DETAIL' | translate" [placeholder]="'CONTACT.DETAIL_HINT' | translate" labelPlacement="floating"></ion-input>
+          </ion-item>
+        </div>
+
+        <div class="two-col">
+          <ion-item fill="outline" class="fld">
+            <app-be-date-input [(ngModel)]="form.startDate" [label]="'BOOKING.START_DATE' | translate"></app-be-date-input>
+          </ion-item>
+          <ion-item fill="outline" class="fld">
+            <ion-input type="time" [(ngModel)]="form.startTime" [label]="'BOOKING.START_TIME' | translate" labelPlacement="stacked"></ion-input>
+          </ion-item>
+        </div>
+
+        <div class="two-col">
+          <ion-item fill="outline" class="fld">
+            <app-be-date-input [(ngModel)]="form.endDate" [label]="'BOOKING.END_DATE' | translate"></app-be-date-input>
+          </ion-item>
+          <ion-item fill="outline" class="fld">
+            <ion-input type="time" [(ngModel)]="form.endTime" [label]="'BOOKING.END_TIME' | translate" labelPlacement="stacked"></ion-input>
+          </ion-item>
+        </div>
+
+        <div class="two-col">
+          <ion-item fill="outline" class="fld">
+            <ion-input type="number" min="0" [(ngModel)]="form.pricePerDay" [label]="'BOOKING.PRICE_PER_DAY' | translate" labelPlacement="floating"></ion-input>
+          </ion-item>
+          <ion-item fill="outline" class="fld">
+            <ion-input type="number" min="0" [(ngModel)]="form.deliveryFee" [label]="'BOOKING.DELIVERY_FEE' | translate" labelPlacement="floating"></ion-input>
+          </ion-item>
+        </div>
+
+        <div class="two-col">
+          <ion-item fill="outline" class="fld">
+            <ion-input type="number" min="0" [(ngModel)]="form.discount" [label]="'BOOKING.DISCOUNT' | translate" labelPlacement="floating"></ion-input>
+          </ion-item>
+          <ion-item fill="outline" class="fld">
+            <ion-input type="number" min="0" [(ngModel)]="form.deposit" [label]="'BOOKING.DEPOSIT' | translate" labelPlacement="floating"></ion-input>
+          </ion-item>
+        </div>
+
+        <ion-item fill="outline" class="fld" *ngIf="editing.paid">
+          <ion-select [(ngModel)]="form.receivedBy" [label]="'RECEIVER.RECEIVED_BY' | translate" labelPlacement="floating" interface="popover">
+            <ion-select-option *ngFor="let r of receivers" [value]="r">{{ ('RECEIVER.' + r.toUpperCase()) | translate }}</ion-select-option>
+          </ion-select>
+        </ion-item>
+
+        <div class="calc-box">
+          <div><span>{{ 'BOOKING.TOTAL_DAYS' | translate }}</span><strong>{{ calcDays }} {{ 'COMMON.DAYS' | translate }}</strong></div>
+          <div><span>{{ 'PAYMENTS.AMOUNT' | translate }}</span><strong>฿{{ calcTotal | number }}</strong></div>
+        </div>
+
+        <ion-text color="danger" *ngIf="datesInvalid"><p class="err">{{ 'BOOKING.SELECT_DATES_FIRST' | translate }}</p></ion-text>
+        <ion-text color="danger" *ngIf="!datesInvalid && hasConflict"><p class="err">{{ 'BOOKING.CONFLICT' | translate }}</p></ion-text>
+      </div>
+
+      <!-- ขั้นที่ 2: สรุปสิ่งที่จะแก้ -->
+      <div *ngIf="step === 'review'">
+        <p class="modal-hint" *ngIf="changes.length > 0">{{ 'BOOKINGS.CONFIRM_EDIT_SUB' | translate }}</p>
+        <p class="modal-hint" *ngIf="changes.length === 0">{{ 'BOOKINGS.NO_CHANGES' | translate }}</p>
+
+        <div class="change-row" *ngFor="let c of changes">
+          <div class="c-label">{{ c.label }}</div>
+          <div class="c-values">
+            <span class="before">{{ c.before }}</span>
+            <ion-icon name="arrow-forward-outline"></ion-icon>
+            <span class="after">{{ c.after }}</span>
+          </div>
+        </div>
+      </div>
+    </ion-content>
+
+    <ion-footer class="ion-no-border" *ngIf="editing">
+      <ion-toolbar>
+        <div class="modal-actions" *ngIf="step === 'form'">
+          <ion-button fill="outline" (click)="closeEdit()">{{ 'COMMON.CANCEL' | translate }}</ion-button>
+          <ion-button [disabled]="!canReview" (click)="review()">{{ 'BOOKINGS.REVIEW' | translate }}</ion-button>
+        </div>
+        <div class="modal-actions" *ngIf="step === 'review'">
+          <ion-button fill="outline" (click)="backToForm()">{{ 'BOOKINGS.BACK_TO_EDIT' | translate }}</ion-button>
+          <ion-button [disabled]="changes.length === 0 || saving" (click)="confirmSave()">{{ 'BOOKINGS.CONFIRM_SAVE' | translate }}</ion-button>
+        </div>
+      </ion-toolbar>
+    </ion-footer>
+  </ng-template>
+</ion-modal>
+
+<ion-toast [isOpen]="showToast" [message]="toastKey | translate" duration="2000" color="success" (didDismiss)="showToast = false"></ion-toast>

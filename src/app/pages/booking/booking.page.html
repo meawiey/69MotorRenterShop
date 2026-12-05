@@ -1,0 +1,105 @@
+<app-page-header icon="calendar-outline" [title]="'BOOKING.TITLE' | translate" [subtitle]="'BOOKING.BUSY_HINT' | translate" gradient="linear-gradient(135deg, #f97316, #ec4899)"></app-page-header>
+
+<div class="booking-layout">
+  <div class="section-card form-panel">
+    <ion-item fill="outline" class="fld">
+      <ion-select [(ngModel)]="selectedMotoId" (ionChange)="onMotoChange()" [label]="'MOTO.SELECT_MOTO' | translate" labelPlacement="floating" interface="popover">
+        <ion-select-option *ngFor="let m of motos" [value]="m.id">{{ m.model }} · {{ m.plate }}</ion-select-option>
+      </ion-select>
+    </ion-item>
+
+    <ng-container *ngIf="selectedMotoId">
+    <ion-item fill="outline" class="fld">
+      <ion-input [(ngModel)]="customerName" [label]="'BOOKING.CUSTOMER_NAME' | translate" labelPlacement="floating"></ion-input>
+    </ion-item>
+
+    <div class="two-col">
+      <ion-item fill="outline" class="fld">
+        <ion-select [(ngModel)]="contactChannel" [label]="'CONTACT.CHANNEL' | translate" labelPlacement="floating" interface="popover">
+          <ion-select-option *ngFor="let c of channels" [value]="c">{{ ('CONTACT.' + c.toUpperCase()) | translate }}</ion-select-option>
+        </ion-select>
+      </ion-item>
+      <ion-item fill="outline" class="fld">
+        <ion-input [(ngModel)]="contactDetail" [label]="'CONTACT.DETAIL' | translate" [placeholder]="'CONTACT.DETAIL_HINT' | translate" labelPlacement="floating"></ion-input>
+      </ion-item>
+    </div>
+
+    <div class="two-col">
+      <ion-item fill="outline" class="fld">
+        <app-be-date-input [(ngModel)]="startDate" [label]="'BOOKING.START_DATE' | translate"></app-be-date-input>
+      </ion-item>
+      <ion-item fill="outline" class="fld">
+        <ion-input type="time" [(ngModel)]="startTime" [label]="'BOOKING.START_TIME' | translate" labelPlacement="stacked"></ion-input>
+      </ion-item>
+    </div>
+
+    <div class="two-col">
+      <ion-item fill="outline" class="fld">
+        <app-be-date-input [(ngModel)]="endDate" [label]="'BOOKING.END_DATE' | translate"></app-be-date-input>
+      </ion-item>
+      <ion-item fill="outline" class="fld">
+        <ion-input type="time" [(ngModel)]="endTime" [label]="'BOOKING.END_TIME' | translate" labelPlacement="stacked"></ion-input>
+      </ion-item>
+    </div>
+
+    <div class="two-col">
+      <ion-item fill="outline" class="fld">
+        <ion-input type="number" [(ngModel)]="pricePerDay" [label]="'BOOKING.PRICE_PER_DAY' | translate" labelPlacement="floating"></ion-input>
+      </ion-item>
+      <ion-item fill="outline" class="fld">
+        <ion-input type="number" [(ngModel)]="deliveryFee" [label]="'BOOKING.DELIVERY_FEE' | translate" labelPlacement="floating"></ion-input>
+      </ion-item>
+    </div>
+
+    <div class="two-col">
+      <ion-item fill="outline" class="fld">
+        <ion-input type="number" [(ngModel)]="discount" min="0" [label]="'BOOKING.DISCOUNT' | translate" labelPlacement="floating"></ion-input>
+      </ion-item>
+      <ion-item fill="outline" class="fld">
+        <ion-input type="number" [(ngModel)]="deposit" min="0" [label]="'BOOKING.DEPOSIT' | translate" labelPlacement="floating"></ion-input>
+      </ion-item>
+    </div>
+
+    <div class="summary-box">
+      <div><span>{{ 'BOOKING.TOTAL_DAYS' | translate }}</span><strong>{{ totalDays }} {{ 'COMMON.DAYS' | translate }}</strong></div>
+      <div><span>{{ 'BOOKING.RENTAL_FEE' | translate }}</span><strong>฿{{ rentalFee | number }}</strong></div>
+      <div *ngIf="deliveryFee > 0"><span>{{ 'BOOKING.DELIVERY_FEE' | translate }}</span><strong>฿{{ deliveryFee | number }}</strong></div>
+      <div class="minus" *ngIf="discount > 0"><span>{{ 'BOOKING.DISCOUNT' | translate }}</span><strong>-฿{{ discount | number }}</strong></div>
+      <div><span>{{ 'BOOKING.DEPOSIT' | translate }}</span><strong>฿{{ deposit || 0 | number }}</strong></div>
+      <div class="total"><span>{{ 'BOOKING.TOTAL_WITH_DEPOSIT' | translate }}</span><strong>฿{{ totalWithDeposit | number }}</strong></div>
+    </div>
+    </ng-container>
+
+    <ng-container *ngIf="selectedMotoId">
+      <ion-text color="danger" *ngIf="hasConflict">
+        <p class="conflict-text">{{ 'BOOKING.CONFLICT' | translate }}</p>
+      </ion-text>
+
+      <ion-button expand="block" [disabled]="!valid || saving" (click)="save()">
+        <ion-icon name="save-outline" slot="start"></ion-icon>
+        {{ 'BOOKING.SAVE' | translate }}
+      </ion-button>
+    </ng-container>
+
+    <p class="select-first" *ngIf="!selectedMotoId">{{ 'BOOKING.SELECT_FIRST' | translate }}</p>
+  </div>
+
+  <div class="section-card calendar-panel" *ngIf="selectedMotoId">
+    <div class="cal-header">
+      <ion-button fill="clear" (click)="prevMonth()"><ion-icon name="chevron-back-outline"></ion-icon></ion-button>
+      <strong>{{ calMonthLabel }}</strong>
+      <ion-button fill="clear" (click)="nextMonth()"><ion-icon name="chevron-forward-outline"></ion-icon></ion-button>
+    </div>
+    <div class="cal-grid">
+      <div class="cal-cell" *ngFor="let d of calDays" [class.busy]="isDayBusy(d)">
+        {{ d.split('-')[2] }}
+      </div>
+    </div>
+    <div class="legend">
+      <span><i class="dot free"></i>{{ 'SCHEDULE.AVAILABLE' | translate }}</span>
+      <span><i class="dot busy"></i>{{ 'SCHEDULE.BUSY' | translate }}</span>
+    </div>
+  </div>
+</div>
+
+<ion-toast [isOpen]="showToast" [message]="toastMsg | translate" duration="2000" color="success" (didDismiss)="showToast = false"></ion-toast>

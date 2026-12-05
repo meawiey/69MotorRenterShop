@@ -1,0 +1,62 @@
+<ion-split-pane contentId="main-content" when="md">
+  <ion-menu contentId="main-content" type="overlay" class="site-menu">
+    <ion-header class="ion-no-border">
+      <ion-toolbar color="light">
+        <div class="brand">
+          <ion-avatar>
+            <div class="brand-logo">🏍️</div>
+          </ion-avatar>
+          <div class="brand-text">
+            <strong>{{ 'APP_NAME' | translate }}</strong>
+          </div>
+        </div>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content>
+      <div class="user-box">
+        <ion-avatar class="user-avatar">{{ userInitial }}</ion-avatar>
+        <div class="user-info">
+          <div class="user-name">{{ userEmail }}</div>
+        </div>
+      </div>
+
+      <ion-list lines="none">
+        <ion-menu-toggle auto-hide="false" *ngFor="let item of menuItems">
+          <ion-item button [routerLink]="item.path" routerLinkActive="active-link" [routerLinkActiveOptions]="{exact:false}">
+            <ion-icon [name]="item.icon" slot="start"></ion-icon>
+            <ion-label>{{ item.label | translate }}</ion-label>
+          </ion-item>
+        </ion-menu-toggle>
+      </ion-list>
+
+      <div class="menu-footer">
+        <ion-item button (click)="logout()" lines="none">
+          <ion-icon name="log-out-outline" slot="start" color="danger"></ion-icon>
+          <ion-label color="danger">{{ 'MENU.LOGOUT' | translate }}</ion-label>
+        </ion-item>
+      </div>
+    </ion-content>
+  </ion-menu>
+
+  <div class="ion-page" id="main-content">
+    <ion-header class="ion-no-border">
+      <ion-toolbar color="light">
+        <ion-buttons slot="start">
+          <ion-menu-button></ion-menu-button>
+        </ion-buttons>
+        <ion-title>{{ 'APP_NAME' | translate }}</ion-title>
+        <ion-buttons slot="end">
+          <ion-button (click)="toggleLang()">
+            <ion-icon name="language-outline" slot="start"></ion-icon>
+            {{ lang.current.toUpperCase() }}
+          </ion-button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content>
+      <div class="page-container">
+        <router-outlet></router-outlet>
+      </div>
+    </ion-content>
+  </div>
+</ion-split-pane>

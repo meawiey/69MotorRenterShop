@@ -1,0 +1,60 @@
+<app-page-header icon="bicycle-outline" [title]="'MOTO.DETAIL_TITLE' | translate" [subtitle]="moto ? (moto.model + ' · ' + moto.plate) : ''" gradient="linear-gradient(135deg, #6366f1, #06b6d4)"></app-page-header>
+
+<div class="ion-text-center" *ngIf="loading"><ion-spinner name="crescent"></ion-spinner></div>
+
+<div class="section-card form-panel" *ngIf="!loading && moto">
+  <div class="status-row">
+    <ion-badge [color]="displayStatus === 'available' ? 'success' : (displayStatus === 'repair' ? 'danger' : 'primary')">
+      {{ ('MOTO.STATUS_' + displayStatus.toUpperCase()) | translate }}
+    </ion-badge>
+    <span class="status-note" *ngIf="displayStatus === 'rented' && currentBooking">
+      {{ 'MOTO.IN_USE_UNTIL' | translate:{date: (currentBooking.endDate | beDate) + ' ' + currentBooking.endTime} }}
+    </span>
+  </div>
+
+  <ion-item fill="outline" class="fld">
+    <ion-input [(ngModel)]="moto.plate" name="plate" [label]="'MOTO.PLATE' | translate" labelPlacement="floating"></ion-input>
+  </ion-item>
+
+  <ion-item fill="outline" class="fld">
+    <ion-input [(ngModel)]="moto.color" name="color" [label]="'MOTO.COLOR' | translate" labelPlacement="floating"></ion-input>
+  </ion-item>
+
+  <ion-item fill="outline" class="fld">
+    <ion-input type="number" [(ngModel)]="moto.pricePerDay" name="price" [label]="'MOTO.PRICE_PER_DAY' | translate" labelPlacement="floating"></ion-input>
+  </ion-item>
+
+  <p class="optional-hint">{{ 'MOTO.OPTIONAL_HINT' | translate }}</p>
+
+  <ion-item fill="outline" class="fld">
+    <app-be-date-input [(ngModel)]="moto.insuranceExpiry" [label]="'MOTO.INSURANCE_EXPIRY' | translate"></app-be-date-input>
+  </ion-item>
+
+  <ion-item fill="outline" class="fld">
+    <app-be-date-input [(ngModel)]="moto.taxExpiry" [label]="'MOTO.TAX_EXPIRY' | translate"></app-be-date-input>
+  </ion-item>
+
+  <ion-item fill="outline" class="fld">
+    <app-be-date-input [(ngModel)]="moto.oilChangeDate" [label]="'MOTO.OIL_CHANGE_DATE' | translate"></app-be-date-input>
+  </ion-item>
+
+  <ion-item fill="outline" class="fld">
+    <app-be-date-input [(ngModel)]="moto.tireChangeDate" [label]="'MOTO.TIRE_CHANGE_DATE' | translate"></app-be-date-input>
+  </ion-item>
+
+  <ion-item fill="outline" class="fld">
+    <app-be-date-input [(ngModel)]="moto.brakePadChangeDate" [label]="'MOTO.BRAKE_CHANGE_DATE' | translate"></app-be-date-input>
+  </ion-item>
+
+  <ion-button expand="block" [color]="moto.status === 'repair' ? 'success' : 'danger'" fill="outline" (click)="toggleRepair()">
+    <ion-icon [name]="moto.status === 'repair' ? 'checkmark-circle-outline' : 'build-outline'" slot="start"></ion-icon>
+    {{ (moto.status === 'repair' ? 'MOTO.SET_AVAILABLE' : 'MOTO.SET_REPAIR') | translate }}
+  </ion-button>
+
+  <ion-button expand="block" [disabled]="saving" (click)="save()">
+    <ion-icon name="save-outline" slot="start"></ion-icon>
+    {{ 'COMMON.SAVE' | translate }}
+  </ion-button>
+</div>
+
+<ion-toast [isOpen]="showToast" [message]="toastMsg | translate" duration="2000" color="success" (didDismiss)="showToast = false"></ion-toast>

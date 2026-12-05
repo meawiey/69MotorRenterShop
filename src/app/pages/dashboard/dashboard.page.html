@@ -1,0 +1,73 @@
+<app-page-header
+  icon="grid-outline"
+  [title]="('DASHBOARD.TITLE' | translate) + ' — ' + ('DASHBOARD.GREETING' | translate) + ' ' + userEmail"
+  [subtitle]="today | beDate">
+</app-page-header>
+
+<div class="ion-text-center" *ngIf="loading">
+  <ion-spinner name="crescent"></ion-spinner>
+</div>
+
+<div *ngIf="!loading">
+  <div class="stat-grid">
+    <a class="stat-card" routerLink="/status-overview" [queryParams]="{ filter: 'available' }">
+      <ion-icon name="bicycle-outline" color="success"></ion-icon>
+      <div class="stat-label">{{ 'DASHBOARD.AVAILABLE_TODAY' | translate }}</div>
+      <div class="stat-value">{{ availableCount }}</div>
+    </a>
+    <a class="stat-card" routerLink="/status-overview" [queryParams]="{ filter: 'rented' }">
+      <ion-icon name="speedometer-outline" color="medium"></ion-icon>
+      <div class="stat-label">{{ 'DASHBOARD.RENTED_TODAY' | translate }}</div>
+      <div class="stat-value">{{ rentedCount }}</div>
+    </a>
+    <a class="stat-card" routerLink="/status-overview" [queryParams]="{ filter: 'pickup' }">
+      <ion-icon name="arrow-down-circle-outline" color="primary"></ion-icon>
+      <div class="stat-label">{{ 'DASHBOARD.PICKUPS_TODAY' | translate }}</div>
+      <div class="stat-value">{{ countPickups() }}</div>
+    </a>
+    <a class="stat-card" routerLink="/status-overview" [queryParams]="{ filter: 'return' }">
+      <ion-icon name="arrow-up-circle-outline" color="tertiary"></ion-icon>
+      <div class="stat-label">{{ 'DASHBOARD.RETURNS_TODAY' | translate }}</div>
+      <div class="stat-value">{{ countReturns() }}</div>
+    </a>
+    <a class="stat-card" routerLink="/status-overview" [queryParams]="{ filter: 'repair' }">
+      <ion-icon name="build-outline" color="danger"></ion-icon>
+      <div class="stat-label">{{ 'DASHBOARD.REPAIR_TODAY' | translate }}</div>
+      <div class="stat-value">{{ repairCount }}</div>
+    </a>
+  </div>
+
+  <div class="section-card insurance-card" *ngIf="insuranceAlerts.length > 0">
+    <h2><ion-icon name="shield-outline"></ion-icon> {{ 'DASHBOARD.INSURANCE_ALERT_TITLE' | translate }} ({{ insuranceAlerts.length }})</h2>
+
+    <div class="insurance-row" *ngFor="let a of insuranceAlerts" [class.expired]="a.daysLeft < 0">
+      <ion-icon name="warning-outline"></ion-icon>
+      <div class="info">
+        <div class="moto">{{ a.model }} · {{ a.plate }} <ion-badge color="medium" class="kind-tag">{{ (a.kind === 'tax' ? 'DASHBOARD.KIND_TAX' : 'DASHBOARD.KIND_INSURANCE') | translate }}</ion-badge></div>
+        <div class="expiry">{{ 'DASHBOARD.INSURANCE_EXPIRES_ON' | translate }}: {{ a.expiry | beDate }}</div>
+      </div>
+      <ion-badge [color]="a.daysLeft < 0 ? 'danger' : 'warning'">
+        <ng-container *ngIf="a.daysLeft < 0">{{ 'DASHBOARD.INSURANCE_EXPIRED_DAYS' | translate:{days: -a.daysLeft} }}</ng-container>
+        <ng-container *ngIf="a.daysLeft === 0">{{ 'DASHBOARD.INSURANCE_EXPIRES_TODAY' | translate }}</ng-container>
+        <ng-container *ngIf="a.daysLeft > 0">{{ 'DASHBOARD.INSURANCE_DAYS_LEFT' | translate:{days: a.daysLeft} }}</ng-container>
+      </ion-badge>
+    </div>
+  </div>
+
+  <div class="section-card">
+    <h2><ion-icon name="time-outline"></ion-icon> {{ 'DASHBOARD.TODAY_SCHEDULE' | translate }}</h2>
+
+    <div *ngIf="scheduleToday.length === 0" class="empty-text">
+      {{ 'DASHBOARD.NO_SCHEDULE' | translate }}
+    </div>
+
+    <div class="schedule-row" *ngFor="let item of scheduleToday">
+      <ion-badge [color]="item.type === 'pickup' ? 'primary' : 'tertiary'">
+        {{ (item.type === 'pickup' ? 'DASHBOARD.PICKUP' : 'DASHBOARD.RETURN') | translate }}
+      </ion-badge>
+      <span class="time">{{ item.time }}</span>
+      <span class="moto">{{ item.motorcycleModel }} · {{ item.motorcyclePlate }}</span>
+      <span class="customer" *ngIf="item.customerName">{{ item.customerName }}</span>
+    </div>
+  </div>
+</div>

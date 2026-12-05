@@ -1,0 +1,65 @@
+<app-page-header icon="stats-chart-outline" [title]="'REPORTS.TITLE' | translate" [subtitle]="'REPORTS.SUBTITLE' | translate" gradient="linear-gradient(135deg, #ec4899, #f97316)"></app-page-header>
+
+<div class="section-card">
+  <div class="two-col">
+    <ion-item fill="outline" class="fld">
+      <app-be-date-input [(ngModel)]="fromDate" [label]="'REPORTS.FROM' | translate"></app-be-date-input>
+    </ion-item>
+    <ion-item fill="outline" class="fld">
+      <app-be-date-input [(ngModel)]="toDate" [label]="'REPORTS.TO' | translate"></app-be-date-input>
+    </ion-item>
+  </div>
+  <ion-button expand="block" (click)="run()">
+    <ion-icon name="stats-chart-outline" slot="start"></ion-icon>
+    {{ 'REPORTS.TITLE' | translate }}
+  </ion-button>
+</div>
+
+<div class="stat-grid two">
+  <div class="stat-card">
+    <ion-icon name="wallet-outline" color="success"></ion-icon>
+    <div class="stat-label">{{ 'REPORTS.INCOME' | translate }}</div>
+    <div class="stat-value">฿{{ totalIncome | number }}</div>
+  </div>
+  <div class="stat-card">
+    <ion-icon name="receipt-outline" color="primary"></ion-icon>
+    <div class="stat-label">{{ 'REPORTS.BOOKINGS_COUNT' | translate }}</div>
+    <div class="stat-value">{{ paidBookings.length }}</div>
+  </div>
+</div>
+
+<div class="section-card receiver-card">
+  <h2>{{ 'REPORTS.BY_RECEIVER' | translate }}</h2>
+  <div class="receiver-row" *ngFor="let r of byReceiver">
+    <div class="r-name">
+      <strong>{{ r.labelKey | translate }}</strong>
+      <span class="r-count">{{ 'REPORTS.ITEMS' | translate:{ count: r.count } }}</span>
+    </div>
+    <div class="r-amount">฿{{ r.amount | number }}</div>
+  </div>
+  <div class="receiver-row grand">
+    <div class="r-name">
+      <strong>{{ 'REPORTS.GRAND_TOTAL' | translate }}</strong>
+      <span class="r-count">{{ 'REPORTS.ITEMS' | translate:{ count: paidBookings.length } }}</span>
+    </div>
+    <div class="r-amount">฿{{ totalIncome | number }}</div>
+  </div>
+</div>
+
+<div class="section-card report-body" *ngIf="byModel.length > 0">
+  <h2>{{ 'REPORTS.BY_MOTO' | translate }}</h2>
+  <div class="report-flex">
+    <div class="donut" [style.background]="donutGradient"></div>
+    <div class="legend-list">
+      <div class="legend-row" *ngFor="let r of byModel">
+        <span class="dot" [style.background]="r.color"></span>
+        <span class="lbl">{{ r.model }}</span>
+        <span class="amt">฿{{ r.amount | number }} ({{ r.pct }}%)</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section-card" *ngIf="byModel.length === 0">
+  <div class="empty-text">{{ 'REPORTS.NO_DATA' | translate }}</div>
+</div>

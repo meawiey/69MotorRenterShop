@@ -1,0 +1,39 @@
+<app-page-header icon="add-circle-outline" [title]="'MOTO.ADD_TITLE' | translate" gradient="linear-gradient(135deg, #22c55e, #3b82f6)"></app-page-header>
+
+<div class="section-card form-panel">
+  <ion-item fill="outline" class="fld">
+    <ion-input [(ngModel)]="model" name="model" [label]="'MOTO.MODEL' | translate" labelPlacement="floating" placeholder="Honda Click 160"></ion-input>
+  </ion-item>
+
+  <ion-item fill="outline" class="fld">
+    <ion-input [(ngModel)]="plate" name="plate" [label]="'MOTO.PLATE' | translate" labelPlacement="floating" placeholder="กข 1234 เชียงใหม่"></ion-input>
+  </ion-item>
+
+  <ion-item fill="outline" class="fld">
+    <ion-input [(ngModel)]="color" name="color" [label]="'MOTO.COLOR' | translate" labelPlacement="floating" placeholder="แดง"></ion-input>
+  </ion-item>
+
+  <ion-item fill="outline" class="fld">
+    <ion-input type="number" [(ngModel)]="pricePerDay" name="price" [label]="'MOTO.PRICE_PER_DAY' | translate" labelPlacement="floating" placeholder="300"></ion-input>
+  </ion-item>
+
+  <ion-item fill="outline" class="fld">
+    <ion-select [(ngModel)]="status" name="status" [label]="'MOTO.STATUS' | translate" labelPlacement="floating" interface="popover">
+      <ion-select-option value="available">{{ 'MOTO.STATUS_AVAILABLE' | translate }}</ion-select-option>
+      <ion-select-option value="repair">{{ 'MOTO.STATUS_REPAIR' | translate }}</ion-select-option>
+    </ion-select>
+  </ion-item>
+
+  <ion-button expand="block" [disabled]="!valid || saving" (click)="save()">
+    <ion-icon name="save-outline" slot="start"></ion-icon>
+    {{ 'MOTO.SAVE' | translate }}
+  </ion-button>
+</div>
+
+<ion-toast
+  [isOpen]="showToast"
+  [message]="toastMsg | translate"
+  duration="2000"
+  color="success"
+  (didDismiss)="showToast = false">
+</ion-toast>

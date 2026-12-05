@@ -1,0 +1,35 @@
+<app-page-header icon="time-outline" [title]="'SCHEDULE.TITLE' | translate" [subtitle]="monthLabel" gradient="linear-gradient(135deg, #6366f1, #3b82f6)"></app-page-header>
+
+<div class="ion-text-center" *ngIf="loading"><ion-spinner name="crescent"></ion-spinner></div>
+
+<div class="section-card schedule-card" *ngIf="!loading">
+  <div class="sched-header">
+    <ion-button fill="clear" (click)="prevMonth()"><ion-icon name="chevron-back-outline"></ion-icon></ion-button>
+    <strong>{{ monthLabel }}</strong>
+    <ion-button fill="clear" (click)="nextMonth()"><ion-icon name="chevron-forward-outline"></ion-icon></ion-button>
+    <div class="legend">
+      <span><i class="dot free"></i>{{ 'SCHEDULE.AVAILABLE' | translate }}</span>
+      <span><i class="dot busy"></i>{{ 'SCHEDULE.BUSY' | translate }}</span>
+    </div>
+  </div>
+
+  <div class="sched-scroll">
+    <table class="sched-table">
+      <thead>
+        <tr>
+          <th class="sticky-col">{{ 'MOTO.MODEL' | translate }}</th>
+          <th *ngFor="let d of days" [class.today-col]="d === today">{{ dayNum(d) }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let m of motos">
+          <td class="sticky-col moto-cell">
+            <div class="n">{{ m.model }}</div>
+            <div class="p">{{ m.plate }}</div>
+          </td>
+          <td *ngFor="let d of days" [class.busy]="isBusy(m.id!, d)" [class.free]="!isBusy(m.id!, d)" [class.today-col]="d === today"></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

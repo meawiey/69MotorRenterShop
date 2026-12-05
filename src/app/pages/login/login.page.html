@@ -1,0 +1,51 @@
+<ion-content class="login-bg" [fullscreen]="true">
+  <ion-button fill="clear" class="lang-toggle" (click)="toggleLang()">
+    <ion-icon name="language-outline" slot="start"></ion-icon>
+    {{ lang.current.toUpperCase() }}
+  </ion-button>
+
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="logo-circle">
+        <ion-icon name="bicycle-outline"></ion-icon>
+      </div>
+      <h1>{{ 'LOGIN.TITLE' | translate }}</h1>
+      <p class="subtitle">{{ 'LOGIN.SUBTITLE' | translate }}</p>
+
+      <form (ngSubmit)="submit()">
+        <ion-item class="field" fill="outline">
+          <ion-icon name="mail-outline" slot="start"></ion-icon>
+          <ion-input
+            type="email"
+            [(ngModel)]="email"
+            name="email"
+            [label]="'LOGIN.EMAIL' | translate"
+            labelPlacement="floating"
+            required>
+          </ion-input>
+        </ion-item>
+
+        <ion-item class="field" fill="outline">
+          <ion-icon name="lock-closed-outline" slot="start"></ion-icon>
+          <ion-input
+            type="password"
+            [(ngModel)]="password"
+            name="password"
+            [label]="'LOGIN.PASSWORD' | translate"
+            labelPlacement="floating"
+            required>
+          </ion-input>
+        </ion-item>
+
+        <ion-text color="danger" *ngIf="errorMsg">
+          <p class="error-text">{{ errorMsg | translate }}</p>
+        </ion-text>
+
+        <ion-button expand="block" type="submit" [disabled]="loading" class="submit-btn">
+          <ion-spinner *ngIf="loading" name="dots"></ion-spinner>
+          <span *ngIf="!loading">{{ 'LOGIN.SUBMIT' | translate }}</span>
+        </ion-button>
+      </form>
+    </div>
+  </div>
+</ion-content>

@@ -1,0 +1,44 @@
+<app-page-header icon="cash-outline" [title]="'PAYMENTS.TITLE' | translate" [subtitle]="'PAYMENTS.SUBTITLE' | translate" gradient="linear-gradient(135deg, #16a34a, #22c55e)"></app-page-header>
+
+<div class="ion-text-center" *ngIf="loading"><ion-spinner name="crescent"></ion-spinner></div>
+
+<div class="section-card" *ngIf="!loading">
+  <div class="pay-row header-row">
+    <span>{{ 'PAYMENTS.CUSTOMER' | translate }}</span>
+    <span>{{ 'PAYMENTS.MOTO' | translate }}</span>
+    <span>{{ 'PAYMENTS.PERIOD' | translate }}</span>
+    <span>{{ 'PAYMENTS.AMOUNT' | translate }}</span>
+    <span>{{ 'PAYMENTS.STATUS' | translate }}</span>
+  </div>
+
+  <div class="pay-row" *ngFor="let b of items">
+    <span [attr.data-label]="'PAYMENTS.CUSTOMER' | translate">{{ b.customerName || '-' }}</span>
+    <span [attr.data-label]="'PAYMENTS.MOTO' | translate">{{ b.motorcycleModel }} · {{ b.motorcyclePlate }}</span>
+    <span [attr.data-label]="'PAYMENTS.PERIOD' | translate">{{ b.startDate | beDate }} → {{ b.endDate | beDate }}</span>
+    <span [attr.data-label]="'PAYMENTS.AMOUNT' | translate">฿{{ b.totalAmount | number }}</span>
+    <span class="status-cell" [attr.data-label]="'PAYMENTS.STATUS' | translate">
+      <ion-badge [color]="b.paid ? 'success' : 'warning'">
+        {{ (b.paid ? 'PAYMENTS.PAID' : 'PAYMENTS.UNPAID') | translate }}
+      </ion-badge>
+      <ion-badge *ngIf="b.paid" color="tertiary" class="who-badge">
+        {{ 'PAYMENTS.PAID_BY' | translate:{ who: (labelKey(b) | translate) } }}
+      </ion-badge>
+      <ion-button *ngIf="!b.paid" size="small" fill="outline" (click)="receivePayment(b)">
+        {{ 'PAYMENTS.RECEIVE_BTN' | translate }}
+      </ion-button>
+    </span>
+  </div>
+
+  <div *ngIf="items.length === 0" class="empty-text">{{ 'PAYMENTS.EMPTY' | translate }}</div>
+
+  <div class="pager">
+    <ion-button fill="outline" [disabled]="!hasPrev" (click)="prev()">
+      <ion-icon name="chevron-back-outline" slot="start"></ion-icon>
+      {{ 'PAYMENTS.PREV' | translate }}
+    </ion-button>
+    <ion-button fill="outline" [disabled]="!hasNext" (click)="next()">
+      {{ 'PAYMENTS.NEXT' | translate }}
+      <ion-icon name="chevron-forward-outline" slot="end"></ion-icon>
+    </ion-button>
+  </div>
+</div>

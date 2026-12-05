@@ -1,0 +1,17 @@
+export type MotorcycleStatus = 'available' | 'rented' | 'repair';
+
+export interface Motorcycle {
+  id?: string;
+  model: string;          // รุ่นรถ
+  plate: string;          // ทะเบียน
+  color: string;          // สี
+  pricePerDay: number;    // ราคาต่อวัน (ค่าเริ่มต้นสำหรับการจอง)
+  status: MotorcycleStatus;
+  insuranceExpiry?: string;  // วันหมดอายุ พรบ (ISO date string)
+  taxExpiry?: string;        // วันหมดอายุภาษีรถ (ISO date string)
+  oilChangeDate?: string;    // วันที่เปลี่ยนน้ำมันเครื่อง (ISO date string)
+  tireChangeDate?: string;   // วันที่เปลี่ยนยาง (ISO date string)
+  brakePadChangeDate?: string; // วันที่เปลี่ยนผ้าเบรค (ISO date string)
+  createdAt?: number;
+  updatedAt?: number;
+}
