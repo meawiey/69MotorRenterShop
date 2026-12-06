@@ -152,3 +152,19 @@ ion-modal.edit-modal {
     --border-radius: 0;
   }
 }
+
+/* ปฏิทินเลือกวันที่ (be-date-input) */
+ion-modal.date-picker-modal {
+  --width: 340px;
+  --max-width: 94%;
+  --height: auto;
+  --border-radius: 16px;
+}
+
+.custom-date-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  ion-item { flex: 1; min-width: 0; }
+  ion-button { margin: 4px 0 0; }
+}

@@ -62,3 +62,22 @@ export function addMonths(iso: string, months: number): string {
 export function diffDays(fromIso: string, toIso_: string): number {
   return Math.round((isoToDate(toIso_).getTime() - isoToDate(fromIso).getTime()) / 86400000);
 }
+
+/**
+ * จองซ้อนกันหรือไม่ โดยเทียบ "วันที่ + เวลา"
+ * วันเดียวกันจองต่อได้ ถ้าเวลาคืนรถของคนก่อน <= เวลาส่งรถของคนถัดไป (เวลาเท่ากัน = ส่งต่อพอดี ไม่ถือว่าทับ)
+ * ถ้าไม่มีเวลา ใช้ต้นวัน (00:00) สำหรับเวลารับ และสิ้นวัน (23:59) สำหรับเวลาคืน
+ */
+export function bookingsOverlap(
+  a: { startDate: string; startTime?: string; endDate: string; endTime?: string },
+  b: { startDate: string; startTime?: string; endDate: string; endTime?: string }
+): boolean {
+  const s = (x: { startDate: string; startTime?: string }) => `${x.startDate}T${x.startTime || '00:00'}`;
+  const e = (x: { endDate: string; endTime?: string }) => `${x.endDate}T${x.endTime || '23:59'}`;
+  return s(a) < e(b) && s(b) < e(a);
+}
+
+/** วันเวลาคืนต้องหลังวันเวลารับ */
+export function endAfterStart(startDate: string, startTime: string, endDate: string, endTime: string): boolean {
+  return `${endDate}T${endTime || '23:59'}` > `${startDate}T${startTime || '00:00'}`;
+}

@@ -18,7 +18,7 @@ import {
   where
 } from 'firebase/firestore';
 import { FirebaseService } from './firebase.service';
-import { Motorcycle } from '../models/motorcycle.model';
+import { Motorcycle, DateFieldType } from '../models/motorcycle.model';
 import { Booking, ReceivedBy } from '../models/booking.model';
 
 @Injectable({ providedIn: 'root' })
@@ -54,6 +54,26 @@ export class DataService {
 
   async deleteMotorcycle(id: string): Promise<void> {
     await deleteDoc(doc(this.fbSvc.db, 'motorcycles', id));
+  }
+
+  // ---------- ประเภทวันที่ที่เพิ่มเอง (ใช้ร่วมกันทุกคัน) ----------
+  private get dateTypeCol() {
+    return collection(this.fbSvc.db, 'dateFieldTypes');
+  }
+
+  async getDateFieldTypes(): Promise<DateFieldType[]> {
+    const snap = await getDocs(query(this.dateTypeCol, orderBy('createdAt')));
+    return snap.docs.map((d) => ({ id: d.id, ...(d.data() as DateFieldType) }));
+  }
+
+  async addDateFieldType(nameTh: string, nameEn: string): Promise<DateFieldType> {
+    const payload = { nameTh, nameEn, createdAt: Date.now() };
+    const ref = await addDoc(this.dateTypeCol, payload);
+    return { id: ref.id, ...payload };
+  }
+
+  async deleteDateFieldType(id: string): Promise<void> {
+    await deleteDoc(doc(this.fbSvc.db, 'dateFieldTypes', id));
   }
 
   // ---------- Bookings ----------

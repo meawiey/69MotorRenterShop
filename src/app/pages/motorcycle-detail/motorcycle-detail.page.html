@@ -46,6 +46,21 @@
     <app-be-date-input [(ngModel)]="moto.brakePadChangeDate" [label]="'MOTO.BRAKE_CHANGE_DATE' | translate"></app-be-date-input>
   </ion-item>
 
+  <!-- ประเภทวันที่ที่เพิ่มเอง (แสดงในรถทุกคัน) -->
+  <div class="custom-date-row" *ngFor="let t of dateTypes">
+    <ion-item fill="outline" class="fld">
+      <app-be-date-input [ngModel]="customValues[t.id!]" (ngModelChange)="customValues[t.id!] = $event" [label]="typeLabel(t)"></app-be-date-input>
+    </ion-item>
+    <ion-button fill="clear" color="danger" (click)="removeType(t)" [attr.aria-label]="'MOTO.CUSTOM_REMOVE' | translate">
+      <ion-icon name="trash-outline" slot="icon-only"></ion-icon>
+    </ion-button>
+  </div>
+
+  <ion-button expand="block" fill="outline" color="medium" (click)="addType()">
+    <ion-icon name="add-circle-outline" slot="start"></ion-icon>
+    {{ 'MOTO.CUSTOM_ADD' | translate }}
+  </ion-button>
+
   <ion-button expand="block" [color]="moto.status === 'repair' ? 'success' : 'danger'" fill="outline" (click)="toggleRepair()">
     <ion-icon [name]="moto.status === 'repair' ? 'checkmark-circle-outline' : 'build-outline'" slot="start"></ion-icon>
     {{ (moto.status === 'repair' ? 'MOTO.SET_AVAILABLE' : 'MOTO.SET_REPAIR') | translate }}

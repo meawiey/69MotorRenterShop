@@ -12,6 +12,15 @@ export interface Motorcycle {
   oilChangeDate?: string;    // วันที่เปลี่ยนน้ำมันเครื่อง (ISO date string)
   tireChangeDate?: string;   // วันที่เปลี่ยนยาง (ISO date string)
   brakePadChangeDate?: string; // วันที่เปลี่ยนผ้าเบรค (ISO date string)
+  customDates?: { [typeId: string]: string }; // วันที่ประเภทที่ผู้ใช้เพิ่มเอง (key = id ของ DateFieldType)
   createdAt?: number;
   updatedAt?: number;
+}
+
+/** ประเภทวันที่ที่ผู้ใช้เพิ่มเอง ใช้ร่วมกันทุกคัน (คอลเลกชัน dateFieldTypes) */
+export interface DateFieldType {
+  id?: string;
+  nameTh: string;
+  nameEn?: string;
+  createdAt?: number;
 }

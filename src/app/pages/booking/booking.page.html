@@ -71,6 +71,9 @@
     </ng-container>
 
     <ng-container *ngIf="selectedMotoId">
+      <ion-text color="danger" *ngIf="timesInvalid">
+        <p class="conflict-text">{{ 'BOOKING.TIME_INVALID' | translate }}</p>
+      </ion-text>
       <ion-text color="danger" *ngIf="hasConflict">
         <p class="conflict-text">{{ 'BOOKING.CONFLICT' | translate }}</p>
       </ion-text>

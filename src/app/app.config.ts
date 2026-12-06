@@ -8,7 +8,8 @@ import { TranslateHttpLoader } from '@ngx-translate/http-loader';
 import { routes } from './app.routes';
 
 export function HttpLoaderFactory(http: HttpClient) {
-  return new TranslateHttpLoader(http, './assets/i18n/', '.json');
+  // ?v=... กัน Firebase Hosting/เบราว์เซอร์ cache ไฟล์แปลเก่า (ไฟล์เล็ก โหลดใหม่ทุกครั้งได้)
+  return new TranslateHttpLoader(http, './assets/i18n/', '.json?v=' + Date.now());
 }
 
 export const appConfig: ApplicationConfig = {

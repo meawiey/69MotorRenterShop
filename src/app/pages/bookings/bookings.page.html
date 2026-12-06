@@ -4,14 +4,14 @@
 
 <div class="section-card" *ngIf="!loading">
   <div class="filters">
-    <ion-chip [outline]="filter !== 'all'" (click)="filter = 'all'">{{ 'BOOKINGS.FILTER_ALL' | translate }} ({{ count('all') }})</ion-chip>
-    <ion-chip [outline]="filter !== 'unpaid'" color="warning" (click)="filter = 'unpaid'">{{ 'BOOKINGS.FILTER_UNPAID' | translate }} ({{ count('unpaid') }})</ion-chip>
-    <ion-chip [outline]="filter !== 'paid'" color="success" (click)="filter = 'paid'">{{ 'BOOKINGS.FILTER_PAID' | translate }} ({{ count('paid') }})</ion-chip>
+    <ion-chip [outline]="filter !== 'all'" (click)="setFilter('all')">{{ 'BOOKINGS.FILTER_ALL' | translate }} ({{ count('all') }})</ion-chip>
+    <ion-chip [outline]="filter !== 'unpaid'" color="warning" (click)="setFilter('unpaid')">{{ 'BOOKINGS.FILTER_UNPAID' | translate }} ({{ count('unpaid') }})</ion-chip>
+    <ion-chip [outline]="filter !== 'paid'" color="success" (click)="setFilter('paid')">{{ 'BOOKINGS.FILTER_PAID' | translate }} ({{ count('paid') }})</ion-chip>
   </div>
 
   <div class="empty-text" *ngIf="filtered.length === 0">{{ 'BOOKINGS.EMPTY' | translate }}</div>
 
-  <div class="booking-item" *ngFor="let b of filtered">
+  <div class="booking-item" *ngFor="let b of paged">
     <div class="bi-main">
       <div class="bi-moto">{{ b.motorcycleModel }} · {{ b.motorcyclePlate }}</div>
       <div class="bi-customer" *ngIf="b.customerName">{{ b.customerName }}</div>
@@ -50,6 +50,18 @@
         </ion-button>
       </div>
     </div>
+  </div>
+
+  <div class="pager" *ngIf="filtered.length > pageSize">
+    <ion-button fill="outline" [disabled]="page <= 1" (click)="goPage(page - 1)">
+      <ion-icon name="chevron-back-outline" slot="start"></ion-icon>
+      {{ 'PAYMENTS.PREV' | translate }}
+    </ion-button>
+    <span class="page-info">{{ 'BOOKINGS.PAGE_INFO' | translate:{ page: page, pages: totalPages, total: filtered.length } }}</span>
+    <ion-button fill="outline" [disabled]="page >= totalPages" (click)="goPage(page + 1)">
+      {{ 'PAYMENTS.NEXT' | translate }}
+      <ion-icon name="chevron-forward-outline" slot="end"></ion-icon>
+    </ion-button>
   </div>
 </div>
 

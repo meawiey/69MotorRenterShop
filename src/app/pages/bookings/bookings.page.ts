@@ -10,12 +10,12 @@ import {
   AlertController
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { receiptOutline, trashOutline, createOutline, closeOutline, arrowForwardOutline } from 'ionicons/icons';
+import { receiptOutline, trashOutline, createOutline, closeOutline, arrowForwardOutline, chevronBackOutline, chevronForwardOutline } from 'ionicons/icons';
 import { firstValueFrom } from 'rxjs';
 import { DataService } from '../../core/data.service';
 import { Booking, ContactChannel, ReceivedBy } from '../../models/booking.model';
 import { CONTACT_CHANNELS, RECEIVERS, contactLabelKey, receiverLabelKey } from '../../core/booking-options';
-import { daysBetween, rangesOverlap } from '../../core/date-utils';
+import { daysBetween, bookingsOverlap, endAfterStart } from '../../core/date-utils';
 import { PageHeaderComponent } from '../../components/page-header/page-header.component';
 
 type Filter = 'all' | 'unpaid' | 'paid';
@@ -96,7 +96,7 @@ export class BookingsPage implements OnInit {
     private alertCtrl: AlertController,
     private translate: TranslateService
   ) {
-    addIcons({ receiptOutline, trashOutline, createOutline, closeOutline, arrowForwardOutline });
+    addIcons({ receiptOutline, trashOutline, createOutline, closeOutline, arrowForwardOutline, chevronBackOutline, chevronForwardOutline });
   }
 
   async ngOnInit() {
@@ -113,6 +113,32 @@ export class BookingsPage implements OnInit {
     } finally {
       this.loading = false;
     }
+  }
+
+  // ---------- แบ่งหน้า (20 รายการ/หน้า เรียงจากล่าสุด) ----------
+  readonly pageSize = 20;
+  page = 1;
+
+  setFilter(f: Filter) {
+    this.filter = f;
+    this.page = 1;
+  }
+
+  get totalPages(): number {
+    return Math.max(1, Math.ceil(this.filtered.length / this.pageSize));
+  }
+
+  /** รายการของหน้าปัจจุบัน */
+  get paged(): Booking[] {
+    if (this.page > this.totalPages) this.page = this.totalPages; // เผื่อลบจนหน้าสุดท้ายว่าง
+    const start = (this.page - 1) * this.pageSize;
+    return this.filtered.slice(start, start + this.pageSize);
+  }
+
+  goPage(p: number) {
+    this.page = Math.min(Math.max(1, p), this.totalPages);
+    (document.querySelector('ion-content') as any)?.scrollToTop?.(200);
+    window.scrollTo({ top: 0 });
   }
 
   get filtered(): Booking[] {
@@ -226,7 +252,8 @@ export class BookingsPage implements OnInit {
   }
 
   get datesInvalid(): boolean {
-    return !this.form?.startDate || !this.form?.endDate || this.form.endDate < this.form.startDate;
+    return !this.form?.startDate || !this.form?.endDate ||
+      !endAfterStart(this.form.startDate, this.form.startTime, this.form.endDate, this.form.endTime);
   }
 
   /** รถคันเดียวกันถูกจองซ้อนกับรายการอื่น (ไม่นับตัวเอง) */
@@ -235,7 +262,7 @@ export class BookingsPage implements OnInit {
     return this.items.some((o) =>
       o.id !== this.editing!.id &&
       o.motorcycleId === this.editing!.motorcycleId &&
-      rangesOverlap(this.form.startDate, this.form.endDate, o.startDate, o.endDate)
+      bookingsOverlap(this.form, o)
     );
   }
 

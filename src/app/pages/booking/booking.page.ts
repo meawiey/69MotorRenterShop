@@ -13,7 +13,7 @@ import { DataService } from '../../core/data.service';
 import { Motorcycle } from '../../models/motorcycle.model';
 import { Booking, ContactChannel } from '../../models/booking.model';
 import { CONTACT_CHANNELS } from '../../core/booking-options';
-import { monthDays, toIso, daysBetween, rangesOverlap, todayIso } from '../../core/date-utils';
+import { monthDays, toIso, daysBetween, bookingsOverlap, endAfterStart, todayIso } from '../../core/date-utils';
 import { PageHeaderComponent } from '../../components/page-header/page-header.component';
 
 @Component({
@@ -134,14 +134,20 @@ export class BookingPage implements OnInit {
 
   get hasConflict(): boolean {
     if (!this.selectedMotoId || !this.startDate || !this.endDate) return false;
-    return this.busyBookingsForSelected().some((b) =>
-      rangesOverlap(this.startDate, this.endDate, b.startDate, b.endDate)
-    );
+    if (this.timesInvalid) return false;
+    const mine = { startDate: this.startDate, startTime: this.startTime, endDate: this.endDate, endTime: this.endTime };
+    return this.busyBookingsForSelected().some((b) => bookingsOverlap(mine, b));
+  }
+
+  /** วันเวลาคืนไม่หลังวันเวลารับ */
+  get timesInvalid(): boolean {
+    if (!this.startDate || !this.endDate) return false;
+    return !endAfterStart(this.startDate, this.startTime, this.endDate, this.endTime);
   }
 
   get valid(): boolean {
     return !!this.selectedMotoId && !!this.startDate && !!this.endDate &&
-      this.pricePerDay !== null && !this.hasConflict;
+      this.pricePerDay !== null && !this.timesInvalid && !this.hasConflict;
   }
 
   async save() {

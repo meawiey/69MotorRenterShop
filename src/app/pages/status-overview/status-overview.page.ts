@@ -25,7 +25,7 @@ interface Row {
   moto: Motorcycle;
   status: EffectiveStatus;
   booking: Booking | null; // การจองที่คร่อมวันนี้ (ไม่มี = ไม่แสดงรายละเอียด)
-  pickup: boolean;         // มีรับรถวันนี้
+  pickup: boolean;         // มีส่งรถวันนี้
   ret: boolean;            // มีคืนรถวันนี้
   cells: Cell[];
 }

@@ -69,7 +69,16 @@
     "BRAKE_CHANGE_DATE": "Brake Pad Change Date",
     "OPTIONAL_HINT": "The dates below are optional",
     "IN_USE_UNTIL": "Rented until {{date}}",
-    "TAX_EXPIRY": "Road tax expiry date"
+    "TAX_EXPIRY": "Road tax expiry date",
+    "CUSTOM_ADD": "Add date type",
+    "CUSTOM_ADD_TITLE": "Add a new date type",
+    "CUSTOM_ADD_MSG": "This field will appear on every motorcycle. Enter a name in Thai or English (at least one).",
+    "CUSTOM_NAME_TH": "Name (Thai), e.g. วันตรวจสภาพรถ",
+    "CUSTOM_NAME_EN": "Name (English, optional)",
+    "CUSTOM_ADDED": "Date type added (shown on all motorcycles)",
+    "CUSTOM_DELETE_TITLE": "Delete date type",
+    "CUSTOM_DELETE_MSG": "Remove \"{{name}}\" from all motorcycles?",
+    "CUSTOM_REMOVE": "Remove this date type"
   },
   "STATUS_PAGE": {
     "TITLE": "Fleet Status",
@@ -114,8 +123,9 @@
     "DISCOUNT": "Discount",
     "RENTAL_FEE": "Rental Fee",
     "TOTAL_WITH_DEPOSIT": "Total (incl. deposit)",
-    "CONFLICT": "This motorcycle is not available for the selected dates",
-    "SELECT_FIRST": "Please select a motorcycle first"
+    "CONFLICT": "This motorcycle is not available for the selected date/time (same-day hand-off is fine if the times don't overlap)",
+    "SELECT_FIRST": "Please select a motorcycle first",
+    "TIME_INVALID": "The return time must be after the pickup time"
   },
   "SEARCH": {
     "TITLE": "Search Availability",
@@ -204,7 +214,8 @@
     "MOTO_FIXED": "The motorcycle cannot be changed. If it is wrong, delete and rebook.",
     "PAID_AT": "Paid on",
     "DEPOSIT_HOLDER": "Deposit returned by",
-    "SUMMARY": "{{count}} bookings"
+    "SUMMARY": "{{count}} bookings",
+    "PAGE_INFO": "Page {{page}} / {{pages}} ({{total}} total)"
   },
   "RECEIVER": {
     "MEOW": "Meow",
