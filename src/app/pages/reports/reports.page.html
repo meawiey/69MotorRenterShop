@@ -46,6 +46,62 @@
   </div>
 </div>
 
+<div class="section-card split-card" *ngIf="paidBookings.length > 0">
+  <h2>{{ 'REPORTS.SPLIT_TITLE' | translate }}</h2>
+
+  <!-- ตารางรายคัน -->
+  <div class="sp-table">
+    <div class="sp-head">
+      <span>{{ 'REPORTS.CAR' | translate }}</span>
+      <span class="num">{{ 'REPORTS.BASE' | translate }}</span>
+      <span class="num">{{ 'REPORTS.BALL' | translate }}</span>
+    </div>
+    <div class="sp-row" *ngFor="let r of settlement.bikes">
+      <div class="sp-car">
+        <strong>{{ r.label }}</strong>
+        <small>{{ 'REPORTS.ITEMS' | translate:{ count: r.count } }} · {{ 'REPORTS.RATE' | translate }} {{ r.rate | number:'1.0-3' }}</small>
+      </div>
+      <div class="num">฿{{ r.base | number }}</div>
+      <div class="num ball">฿{{ r.ball | number }}</div>
+    </div>
+    <div class="sp-row sum">
+      <div class="sp-car"><strong>{{ 'REPORTS.SUM' | translate }}</strong></div>
+      <div class="num">฿{{ settlement.baseTotal | number }}</div>
+      <div class="num ball">฿{{ settlement.ball | number }}</div>
+    </div>
+  </div>
+
+  <!-- ใครได้เท่าไหร่ -->
+  <div class="sp-people">
+    <div class="person p-ball">
+      <div class="p-name">{{ 'REPORTS.BALL' | translate }}</div>
+      <div class="p-amount">฿{{ settlement.ball | number }}</div>
+      <div class="p-note">{{ 'REPORTS.BALL_NOTE' | translate }}</div>
+    </div>
+    <div class="person p-meow">
+      <div class="p-name">{{ 'REPORTS.MEOW' | translate }}</div>
+      <div class="p-amount">฿{{ settlement.meow | number }}</div>
+      <div class="p-note">{{ 'REPORTS.DELIVERY' | translate }} ฿{{ settlement.delivery | number }}<br>+ {{ 'REPORTS.HALF_SHORT' | translate }} ฿{{ settlement.meowHalf | number }}</div>
+    </div>
+    <div class="person p-shop">
+      <div class="p-name">{{ 'REPORTS.SHOP' | translate }}</div>
+      <div class="p-amount">฿{{ settlement.shop | number }}</div>
+      <div class="p-note">{{ 'REPORTS.HALF_SHORT' | translate }} ฿{{ settlement.shopHalf | number }}</div>
+    </div>
+  </div>
+
+  <div class="sp-total">
+    <span>{{ 'REPORTS.GRAND_TOTAL' | translate }}</span>
+    <strong>฿{{ settlement.total | number }}</strong>
+  </div>
+
+  <details class="sp-how">
+    <summary>{{ 'REPORTS.HOW' | translate }}</summary>
+    <p>{{ 'REPORTS.SPLIT_NOTE' | translate }}</p>
+    <p>{{ 'REPORTS.POOL_LINE' | translate }} ฿{{ settlement.pool | number }}</p>
+  </details>
+</div>
+
 <div class="section-card report-body" *ngIf="byModel.length > 0">
   <h2>{{ 'REPORTS.BY_MOTO' | translate }}</h2>
   <div class="report-flex">

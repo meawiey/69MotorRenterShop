@@ -10,10 +10,27 @@ import { statsChartOutline, walletOutline, receiptOutline } from 'ionicons/icons
 import { DataService } from '../../core/data.service';
 import { RECEIVERS, receiverLabelKey } from '../../core/booking-options';
 import { Booking } from '../../models/booking.model';
+import { Motorcycle } from '../../models/motorcycle.model';
 import { addDays, isoToDate, todayIso } from '../../core/date-utils';
 import { PageHeaderComponent } from '../../components/page-header/page-header.component';
 
 interface ReceiverIncome { key: string; labelKey: string; amount: number; count: number; }
+
+/** ยอดรายคัน (ไม่รวมค่าส่ง) และส่วนของบอล */
+interface BikeSplit { label: string; base: number; rate: number; ball: number; count: number; }
+
+interface Settlement {
+  bikes: BikeSplit[];
+  delivery: number;   // ค่าส่งทั้งหมด -> เหมียว
+  ball: number;       // ส่วนของบอล
+  baseTotal: number;  // ผลรวมค่าเช่าไม่รวมค่าส่ง
+  pool: number;       // ยอดรวมหลังหักค่าส่งและส่วนของบอล
+  meowHalf: number;   // ครึ่งของเหมียว (ปัดขึ้นเป็นบาทเต็ม)
+  shopHalf: number;   // ครึ่งของร้าน (ปัดลง) meowHalf + shopHalf = pool
+  meow: number;       // ค่าส่ง + meowHalf
+  shop: number;       // shopHalf
+  total: number;      // บอล + เหมียว + ร้าน (ต้องเท่ากับรายรับรวม)
+}
 
 interface ModelIncome { model: string; amount: number; pct: number; color: string; }
 
@@ -34,13 +51,17 @@ export class ReportsPage implements OnInit {
   byModel: ModelIncome[] = [];
   byReceiver: ReceiverIncome[] = [];
   donutGradient = '';
+  settlement: Settlement = { bikes: [], delivery: 0, ball: 0, baseTotal: 0, pool: 0, meowHalf: 0, shopHalf: 0, meow: 0, shop: 0, total: 0 };
+  private rates = new Map<string, number>();
 
   constructor(private data: DataService) {
     addIcons({ statsChartOutline, walletOutline, receiptOutline });
   }
 
   async ngOnInit() {
-    this.allBookings = await this.data.getAllBookings();
+    const [bookings, motos] = await Promise.all([this.data.getAllBookings(), this.data.getAllMotorcycles()]);
+    this.allBookings = bookings;
+    motos.forEach((m: Motorcycle) => this.rates.set(m.id!, Number(m.ballRate) || 0));
     this.run();
   }
 
@@ -67,6 +88,8 @@ export class ReportsPage implements OnInit {
     // รายการเก่าที่รับเงินไว้ก่อนมีช่องผู้รับเงิน จะโชว์แถว "ไม่ระบุ" เฉพาะเมื่อมีข้อมูล
     this.byReceiver = unknown.count > 0 ? [...rows, unknown] : rows;
 
+    this.buildSettlement();
+
     const map = new Map<string, number>();
     this.paidBookings.forEach((b) => {
       map.set(b.motorcycleModel, (map.get(b.motorcycleModel) || 0) + (b.totalAmount || 0));
@@ -87,5 +110,43 @@ export class ReportsPage implements OnInit {
     }).sort((a, b) => b.amount - a.amount);
 
     this.donutGradient = stops.length ? `conic-gradient(${stops.join(',')})` : '#e5e7eb';
+  }
+
+  /**
+   * แบ่งเงิน (เฉพาะรายการที่รับเงินแล้วในช่วงที่เลือก ไม่รวมมัดจำ)
+   *  - ต่อการจอง: base = ยอดสุทธิ - ค่าส่ง ; ส่วนบอล = ปัดขึ้นเป็นบาทเต็ม(base x อัตราของรถคันนั้น)
+   *  - ค่าส่งทั้งหมด -> เหมียว
+   *  - pool = ผลรวม(base - ส่วนบอล) แล้วหาร 2 : เหมียวครึ่ง ร้านครึ่ง
+   */
+  private buildSettlement() {
+    const bikes = new Map<string, BikeSplit>();
+    let delivery = 0, ball = 0, pool = 0, baseTotal = 0;
+    this.paidBookings.forEach((b) => {
+      const d = Math.min(b.deliveryFee || 0, b.totalAmount || 0);
+      const base = Math.max(0, (b.totalAmount || 0) - d);
+      const rate = this.rates.get(b.motorcycleId) || 0;
+      // toFixed กันเศษทศนิยมลอยตัว เช่น 1000 x 0.133 = 133.00000000000003 จะได้ไม่ถูกปัดขึ้นเป็น 134
+      const share = Math.ceil(Number((base * rate).toFixed(6)));
+      delivery += d;
+      ball += share;
+      pool += base - share;
+      baseTotal += base;
+      const key = b.motorcycleId;
+      const row = bikes.get(key) || { label: `${b.motorcycleModel} · ${b.motorcyclePlate}`, base: 0, rate, ball: 0, count: 0 };
+      row.base += base;
+      row.ball += share;
+      row.count += 1;
+      bikes.set(key, row);
+    });
+    // หาร 2 ไม่ลงตัว (เศษ .5): เหมียวปัดขึ้น ร้านปัดลง เป็นบาทเต็ม ผลรวมยังเท่าเดิม
+    const meowHalf = Math.ceil(pool / 2);
+    const shopHalf = pool - meowHalf;
+    this.settlement = {
+      bikes: Array.from(bikes.values()).sort((a, b) => a.label.localeCompare(b.label)),
+      delivery, ball, baseTotal, pool, meowHalf, shopHalf,
+      meow: delivery + meowHalf,
+      shop: shopHalf,
+      total: ball + delivery + pool
+    };
   }
 }

@@ -25,6 +25,7 @@ export class AddMotorcyclePage {
   plate = '';
   color = '';
   pricePerDay: number | null = null;
+  ballRate: number | null = null;
   status: 'available' | 'repair' = 'available';
 
   saving = false;
@@ -48,6 +49,7 @@ export class AddMotorcyclePage {
         plate: this.plate.trim(),
         color: this.color.trim(),
         pricePerDay: this.pricePerDay || 0,
+        ballRate: Number(this.ballRate) || 0,
         status: this.status
       });
       this.toastMsg = 'MOTO.ADDED_OK';
@@ -56,6 +58,7 @@ export class AddMotorcyclePage {
       this.plate = '';
       this.color = '';
       this.pricePerDay = null;
+      this.ballRate = null;
       this.status = 'available';
     } finally {
       this.saving = false;

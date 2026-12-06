@@ -18,6 +18,10 @@
   </ion-item>
 
   <ion-item fill="outline" class="fld">
+    <ion-input type="number" step="0.001" min="0" [(ngModel)]="ballRate" name="ballRate" [label]="'MOTO.BALL_RATE' | translate" [helperText]="'MOTO.BALL_RATE_HINT' | translate" labelPlacement="floating" placeholder="0.125"></ion-input>
+  </ion-item>
+
+  <ion-item fill="outline" class="fld">
     <ion-select [(ngModel)]="status" name="status" [label]="'MOTO.STATUS' | translate" labelPlacement="floating" interface="popover">
       <ion-select-option value="available">{{ 'MOTO.STATUS_AVAILABLE' | translate }}</ion-select-option>
       <ion-select-option value="repair">{{ 'MOTO.STATUS_REPAIR' | translate }}</ion-select-option>

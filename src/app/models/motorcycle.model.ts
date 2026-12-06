@@ -5,6 +5,7 @@ export interface Motorcycle {
   model: string;          // รุ่นรถ
   plate: string;          // ทะเบียน
   color: string;          // สี
+  ballRate?: number;      // อัตราส่วนของบอล (เช่น 0.125 = 12.5%) คิดจากค่าเช่าไม่รวมค่าส่ง ว่าง/0 = ไม่มีส่วนแบ่ง
   pricePerDay: number;    // ราคาต่อวัน (ค่าเริ่มต้นสำหรับการจอง)
   status: MotorcycleStatus;
   insuranceExpiry?: string;  // วันหมดอายุ พรบ (ISO date string)

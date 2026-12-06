@@ -78,7 +78,9 @@
     "CUSTOM_ADDED": "Date type added (shown on all motorcycles)",
     "CUSTOM_DELETE_TITLE": "Delete date type",
     "CUSTOM_DELETE_MSG": "Remove \"{{name}}\" from all motorcycles?",
-    "CUSTOM_REMOVE": "Remove this date type"
+    "CUSTOM_REMOVE": "Remove this date type",
+    "BALL_RATE": "Ball's rate",
+    "BALL_RATE_HINT": "e.g. 0.125 (=12.5%) of rental excluding delivery fee. Empty = no share"
   },
   "STATUS_PAGE": {
     "TITLE": "Fleet Status",
@@ -169,7 +171,22 @@
     "NO_DATA": "No data for this period",
     "BY_RECEIVER": "Income by Receiver",
     "GRAND_TOTAL": "Grand Total",
-    "ITEMS": "{{count}} bookings"
+    "ITEMS": "{{count}} bookings",
+    "SPLIT_TITLE": "Income split",
+    "SPLIT_NOTE": "Paid bookings, deposit excluded. Ball = rental (excl. delivery) × each bike's rate (rounded up per booking) / Meow = all delivery fees + half of the rest / Shop = the other half (if odd, Meow rounds up, Shop rounds down, whole baht)",
+    "BASE": "Rental (excl. delivery)",
+    "BALL": "Ball",
+    "MEOW": "Meow",
+    "SHOP": "Shop",
+    "DELIVERY": "Delivery",
+    "HALF": "half of remainder",
+    "RATE": "Rate",
+    "CAR": "Bike",
+    "SUM": "Total",
+    "BALL_NOTE": "rental × rate",
+    "HALF_SHORT": "half of remainder",
+    "HOW": "How it's calculated",
+    "POOL_LINE": "Remainder after delivery and Ball's share (split in half):"
   },
   "SCHEDULE": {
     "TITLE": "Schedule",

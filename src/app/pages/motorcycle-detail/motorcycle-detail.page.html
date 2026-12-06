@@ -24,6 +24,10 @@
     <ion-input type="number" [(ngModel)]="moto.pricePerDay" name="price" [label]="'MOTO.PRICE_PER_DAY' | translate" labelPlacement="floating"></ion-input>
   </ion-item>
 
+  <ion-item fill="outline" class="fld">
+    <ion-input type="number" step="0.001" min="0" [(ngModel)]="moto.ballRate" [label]="'MOTO.BALL_RATE' | translate" [helperText]="'MOTO.BALL_RATE_HINT' | translate" labelPlacement="floating" placeholder="0.125"></ion-input>
+  </ion-item>
+
   <p class="optional-hint">{{ 'MOTO.OPTIONAL_HINT' | translate }}</p>
 
   <ion-item fill="outline" class="fld">

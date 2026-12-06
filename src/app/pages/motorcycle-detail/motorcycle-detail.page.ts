@@ -179,6 +179,7 @@ export class MotorcycleDetailPage implements OnInit {
         plate: this.moto.plate,
         color: this.moto.color,
         pricePerDay: this.moto.pricePerDay,
+        ballRate: Number(this.moto.ballRate) || 0,
         status: this.moto.status,
         insuranceExpiry: optional(this.moto.insuranceExpiry),
         taxExpiry: optional(this.moto.taxExpiry),
