@@ -108,7 +108,7 @@ export class DataService {
     await deleteDoc(doc(this.fbSvc.db, 'bookings', id));
   }
 
-  /** รับเงินแล้ว พร้อมระบุว่าใครรับ (เหมียว / ร้าน) */
+  /** รับเงินแล้ว พร้อมระบุว่าใครรับ (เหมียว / แม่) */
   async markBookingPaid(id: string, receivedBy: ReceivedBy): Promise<number> {
     const ref = doc(this.fbSvc.db, 'bookings', id);
     const paidAt = Date.now();

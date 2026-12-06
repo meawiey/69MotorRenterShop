@@ -65,7 +65,7 @@ export function diffDays(fromIso: string, toIso_: string): number {
 
 /**
  * จองซ้อนกันหรือไม่ โดยเทียบ "วันที่ + เวลา"
- * วันเดียวกันจองต่อได้ ถ้าเวลาคืนรถของคนก่อน <= เวลาส่งรถของคนถัดไป (เวลาเท่ากัน = ส่งต่อพอดี ไม่ถือว่าทับ)
+ * วันเดียวกันจองต่อได้ ถ้าเวลาคืนรถของคนก่อน <= เวลารับรถของคนถัดไป (เวลาเท่ากัน = ส่งต่อพอดี ไม่ถือว่าทับ)
  * ถ้าไม่มีเวลา ใช้ต้นวัน (00:00) สำหรับเวลารับ และสิ้นวัน (23:59) สำหรับเวลาคืน
  */
 export function bookingsOverlap(
@@ -80,4 +80,23 @@ export function bookingsOverlap(
 /** วันเวลาคืนต้องหลังวันเวลารับ */
 export function endAfterStart(startDate: string, startTime: string, endDate: string, endTime: string): boolean {
   return `${endDate}T${endTime || '23:59'}` > `${startDate}T${startTime || '00:00'}`;
+}
+
+/**
+ * จำนวนวันเช่า นับตามชั่วโมงจริง (24 ชม. = 1 วัน)
+ *  - ส่วนเกินจากวันเต็มไม่เกิน 2 ชม.  -> ไม่นับเพิ่ม
+ *  - เกิน 2 แต่ไม่เกิน 12 ชม.          -> เพิ่มครึ่งวัน (0.5)
+ *  - เกิน 12 ชม.                      -> เพิ่ม 1 วัน
+ * ขั้นต่ำ 1 วัน (เช่า 5 ชม. ก็คิด 1 วัน) ถ้าวันเวลาไม่ถูกต้อง (คืนก่อนส่ง) คืน 0
+ * เช่น 13:00 -> วันถัดไป 15:00 = 1 วัน, 13:00 -> อีก 2 วัน 19:00 = 2.5 วัน
+ */
+export function rentalDays(startDate: string, startTime: string, endDate: string, endTime: string): number {
+  if (!startDate || !endDate) return 0;
+  const at = (d: string, t: string, fallback: string) => new Date(`${d}T${t || fallback}:00`).getTime();
+  const minutes = Math.round((at(endDate, endTime, '23:59') - at(startDate, startTime, '00:00')) / 60000);
+  if (!(minutes > 0)) return 0;
+  const full = Math.floor(minutes / 1440);
+  const rem = minutes - full * 1440;
+  const extra = rem > 720 ? 1 : rem > 120 ? 0.5 : 0;
+  return Math.max(1, full + extra);
 }

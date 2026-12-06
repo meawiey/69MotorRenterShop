@@ -19,7 +19,7 @@
         <span class="chan" *ngIf="b.contactChannel">{{ contactLabelKey(b.contactChannel) | translate }}</span>
         <span>{{ b.contactDetail }}</span>
       </div>
-      <div class="bi-period">{{ b.startDate | beDate }} {{ b.startTime }} → {{ b.endDate | beDate }} {{ b.endTime }}</div>
+      <div class="bi-period">{{ b.startDate | beDate }} {{ b.startTime }} → {{ b.endDate | beDate }} {{ b.endTime }} · <strong>{{ b.totalDays | number:'1.0-1' }} {{ 'COMMON.DAYS' | translate }}</strong></div>
       <div class="bi-money">
         <span>฿{{ b.totalAmount | number }}</span>
         <span class="muted" *ngIf="b.discount"> · {{ 'BOOKING.DISCOUNT' | translate }} -฿{{ b.discount | number }}</span>
@@ -142,7 +142,7 @@
         </ion-item>
 
         <div class="calc-box">
-          <div><span>{{ 'BOOKING.TOTAL_DAYS' | translate }}</span><strong>{{ calcDays }} {{ 'COMMON.DAYS' | translate }}</strong></div>
+          <div><span>{{ 'BOOKING.TOTAL_DAYS' | translate }}</span><strong>{{ calcDays | number:'1.0-1' }} {{ 'COMMON.DAYS' | translate }}</strong></div>
           <div><span>{{ 'PAYMENTS.AMOUNT' | translate }}</span><strong>฿{{ calcTotal | number }}</strong></div>
         </div>
 

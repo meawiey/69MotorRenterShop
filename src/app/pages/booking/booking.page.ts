@@ -13,7 +13,7 @@ import { DataService } from '../../core/data.service';
 import { Motorcycle } from '../../models/motorcycle.model';
 import { Booking, ContactChannel } from '../../models/booking.model';
 import { CONTACT_CHANNELS } from '../../core/booking-options';
-import { monthDays, toIso, daysBetween, bookingsOverlap, endAfterStart, todayIso } from '../../core/date-utils';
+import { monthDays, toIso, rentalDays, bookingsOverlap, endAfterStart, todayIso } from '../../core/date-utils';
 import { PageHeaderComponent } from '../../components/page-header/page-header.component';
 
 @Component({
@@ -114,12 +114,12 @@ export class BookingPage implements OnInit {
 
   get totalDays(): number {
     if (!this.startDate || !this.endDate) return 0;
-    return daysBetween(this.startDate, this.endDate);
+    return rentalDays(this.startDate, this.startTime, this.endDate, this.endTime);
   }
 
   /** ค่าเช่า = ราคาต่อวัน x จำนวนวัน */
   get rentalFee(): number {
-    return (this.pricePerDay || 0) * this.totalDays;
+    return Math.round((this.pricePerDay || 0) * this.totalDays); // ปัดเป็นบาทเต็ม (กรณีครึ่งวัน)
   }
 
   /** ยอดสุทธิ "ไม่รวมมัดจำ" (ค่าเช่า + ค่ารับส่ง - ส่วนลด) ค่านี้คือค่าที่เก็บลง Firestore ไปแสดงที่หน้ายอดเงิน/รายงาน */

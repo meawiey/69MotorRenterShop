@@ -15,7 +15,7 @@ import { firstValueFrom } from 'rxjs';
 import { DataService } from '../../core/data.service';
 import { Booking, ContactChannel, ReceivedBy } from '../../models/booking.model';
 import { CONTACT_CHANNELS, RECEIVERS, contactLabelKey, receiverLabelKey } from '../../core/booking-options';
-import { daysBetween, bookingsOverlap, endAfterStart } from '../../core/date-utils';
+import { rentalDays, bookingsOverlap, endAfterStart } from '../../core/date-utils';
 import { PageHeaderComponent } from '../../components/page-header/page-header.component';
 
 type Filter = 'all' | 'unpaid' | 'paid';
@@ -240,15 +240,20 @@ export class BookingsPage implements OnInit {
     this.saving = false;
   }
 
+  /** 1 -> '1', 1.5 -> '1.5' */
+  fmtDays(n: number): string {
+    return String(Math.round(n * 10) / 10);
+  }
+
   get calcDays(): number {
-    return this.form?.startDate && this.form?.endDate ? daysBetween(this.form.startDate, this.form.endDate) : 0;
+    return this.form ? rentalDays(this.form.startDate, this.form.startTime, this.form.endDate, this.form.endTime) : 0;
   }
 
   /** ยอดสุทธิ ไม่รวมมัดจำ (เหมือนหน้าจอง) */
   get calcTotal(): number {
     const f = this.form;
     if (!f) return 0;
-    return Math.max(0, num(f.pricePerDay) * this.calcDays + num(f.deliveryFee) - num(f.discount));
+    return Math.max(0, Math.round(num(f.pricePerDay) * this.calcDays) + num(f.deliveryFee) - num(f.discount));
   }
 
   get datesInvalid(): boolean {
@@ -302,8 +307,8 @@ export class BookingsPage implements OnInit {
     if (b.totalDays !== this.calcDays) {
       out.push({
         label: this.translate.instant('BOOKING.TOTAL_DAYS'),
-        before: `${b.totalDays} ${this.translate.instant('COMMON.DAYS')}`,
-        after: `${this.calcDays} ${this.translate.instant('COMMON.DAYS')}`
+        before: `${this.fmtDays(b.totalDays)} ${this.translate.instant('COMMON.DAYS')}`,
+        after: `${this.fmtDays(this.calcDays)} ${this.translate.instant('COMMON.DAYS')}`
       });
     }
     if (b.totalAmount !== this.calcTotal) {

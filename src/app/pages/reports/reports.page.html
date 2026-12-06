@@ -59,7 +59,7 @@
     <div class="sp-row" *ngFor="let r of settlement.bikes">
       <div class="sp-car">
         <strong>{{ r.label }}</strong>
-        <small>{{ 'REPORTS.ITEMS' | translate:{ count: r.count } }} · {{ 'REPORTS.RATE' | translate }} {{ r.rate | number:'1.0-3' }}</small>
+        <small>{{ 'REPORTS.ITEMS' | translate:{ count: r.count } }} · {{ r.days | number:'1.0-1' }} {{ 'COMMON.DAYS' | translate }} · {{ 'REPORTS.RATE' | translate }} {{ r.rate | number:'1.0-3' }}</small>
       </div>
       <div class="num">฿{{ r.base | number }}</div>
       <div class="num ball">฿{{ r.ball | number }}</div>
@@ -94,6 +94,32 @@
     <span>{{ 'REPORTS.GRAND_TOTAL' | translate }}</span>
     <strong>฿{{ settlement.total | number }}</strong>
   </div>
+
+  <!-- ใครต้องจ่ายใคร -->
+  <h3 class="tr-title">{{ 'REPORTS.TRANSFER_TITLE' | translate }}</h3>
+  <div class="tr-table">
+    <div class="tr-head">
+      <span></span>
+      <span class="num">{{ 'REPORTS.HELD' | translate }}</span>
+      <span class="num">{{ 'REPORTS.DUE' | translate }}</span>
+    </div>
+    <div class="tr-row" *ngFor="let p of balances">
+      <strong>{{ p.labelKey | translate }}</strong>
+      <span class="num">฿{{ p.held | number }}</span>
+      <span class="num">฿{{ p.due | number }}</span>
+    </div>
+  </div>
+
+  <div class="tr-list">
+    <div class="tr-item" *ngFor="let t of transfers">
+      <span class="who">{{ labelOf(t.from) | translate }}</span>
+      <span class="arrow">{{ 'REPORTS.PAYS' | translate }}</span>
+      <span class="who">{{ labelOf(t.to) | translate }}</span>
+      <strong class="amt">฿{{ t.amount | number }}</strong>
+    </div>
+    <div class="tr-none" *ngIf="transfers.length === 0">{{ 'REPORTS.NO_TRANSFER' | translate }}</div>
+  </div>
+  <p class="tr-warn" *ngIf="unknownHeld > 0">{{ 'REPORTS.UNKNOWN_WARN' | translate:{ amount: (unknownHeld | number) } }}</p>
 
   <details class="sp-how">
     <summary>{{ 'REPORTS.HOW' | translate }}</summary>

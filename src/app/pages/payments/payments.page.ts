@@ -79,7 +79,7 @@ export class PaymentsPage implements OnInit {
     this.loading = false;
   }
 
-  /** กดรับเงิน: เลือกว่าใครรับ (เหมียว/ร้าน) แล้วยืนยันในหน้าต่างเดียว */
+  /** กดรับเงิน: เลือกว่าใครรับ (เหมียว/แม่) แล้วยืนยันในหน้าต่างเดียว */
   async receivePayment(b: Booking) {
     const keys = [
       'PAYMENTS.CONFIRM_TITLE', 'PAYMENTS.CONFIRM_MSG', 'PAYMENTS.CONFIRM_RECEIVE',

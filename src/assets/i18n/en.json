@@ -186,7 +186,13 @@
     "BALL_NOTE": "rental × rate",
     "HALF_SHORT": "half of remainder",
     "HOW": "How it's calculated",
-    "POOL_LINE": "Remainder after delivery and Ball's share (split in half):"
+    "POOL_LINE": "Remainder after delivery and Ball's share (split in half):",
+    "TRANSFER_TITLE": "Who pays whom",
+    "HELD": "Cash held",
+    "DUE": "Should get",
+    "PAYS": "pays",
+    "NO_TRANSFER": "No payments needed, everything balances",
+    "UNKNOWN_WARN": "Older bookings with no receiver (฿{{amount}}) are not included in the transfers. Set the receiver in Booking history."
   },
   "SCHEDULE": {
     "TITLE": "Schedule",

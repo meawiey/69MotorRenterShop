@@ -61,7 +61,7 @@
     </div>
 
     <div class="summary-box">
-      <div><span>{{ 'BOOKING.TOTAL_DAYS' | translate }}</span><strong>{{ totalDays }} {{ 'COMMON.DAYS' | translate }}</strong></div>
+      <div><span>{{ 'BOOKING.TOTAL_DAYS' | translate }}</span><strong>{{ totalDays | number:'1.0-1' }} {{ 'COMMON.DAYS' | translate }}</strong></div>
       <div><span>{{ 'BOOKING.RENTAL_FEE' | translate }}</span><strong>฿{{ rentalFee | number }}</strong></div>
       <div *ngIf="deliveryFee > 0"><span>{{ 'BOOKING.DELIVERY_FEE' | translate }}</span><strong>฿{{ deliveryFee | number }}</strong></div>
       <div class="minus" *ngIf="discount > 0"><span>{{ 'BOOKING.DISCOUNT' | translate }}</span><strong>-฿{{ discount | number }}</strong></div>

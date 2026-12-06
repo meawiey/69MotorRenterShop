@@ -11,13 +11,13 @@ import { DataService } from '../../core/data.service';
 import { RECEIVERS, receiverLabelKey } from '../../core/booking-options';
 import { Booking } from '../../models/booking.model';
 import { Motorcycle } from '../../models/motorcycle.model';
-import { addDays, isoToDate, todayIso } from '../../core/date-utils';
+import { isoToDate, todayIso } from '../../core/date-utils';
 import { PageHeaderComponent } from '../../components/page-header/page-header.component';
 
 interface ReceiverIncome { key: string; labelKey: string; amount: number; count: number; }
 
 /** ยอดรายคัน (ไม่รวมค่าส่ง) และส่วนของบอล */
-interface BikeSplit { label: string; base: number; rate: number; ball: number; count: number; }
+interface BikeSplit { label: string; base: number; rate: number; ball: number; count: number; days: number; }
 
 interface Settlement {
   bikes: BikeSplit[];
@@ -32,6 +32,19 @@ interface Settlement {
   total: number;      // บอล + เหมียว + ร้าน (ต้องเท่ากับรายรับรวม)
 }
 
+type PersonKey = 'ball' | 'meow' | 'shop';
+
+/** ภาพรวมของแต่ละคน: เงินที่ถือไว้ (รับมาจริง) เทียบกับเงินที่ควรได้ */
+interface PersonBalance {
+  key: PersonKey;
+  labelKey: string;
+  held: number;     // เงินที่ตัวเองรับมาจากลูกค้า
+  due: number;      // เงินที่ควรได้
+  diff: number;     // held - due : บวก = ถือเกิน ต้องจ่ายออก, ลบ = ถือขาด ต้องได้รับ
+}
+
+interface Transfer { from: PersonKey; to: PersonKey; amount: number; }
+
 interface ModelIncome { model: string; amount: number; pct: number; color: string; }
 
 @Component({
@@ -42,7 +55,7 @@ interface ModelIncome { model: string; amount: number; pct: number; color: strin
   styleUrls: ['./reports.page.scss']
 })
 export class ReportsPage implements OnInit {
-  fromDate = addDays(todayIso(), -30);
+  fromDate = todayIso();
   toDate = todayIso();
 
   allBookings: Booking[] = [];
@@ -52,6 +65,9 @@ export class ReportsPage implements OnInit {
   byReceiver: ReceiverIncome[] = [];
   donutGradient = '';
   settlement: Settlement = { bikes: [], delivery: 0, ball: 0, baseTotal: 0, pool: 0, meowHalf: 0, shopHalf: 0, meow: 0, shop: 0, total: 0 };
+  balances: PersonBalance[] = [];
+  transfers: Transfer[] = [];
+  unknownHeld = 0; // ยอดของรายการเก่าที่ไม่ระบุผู้รับเงิน (ไม่นำมาคิดโอน)
   private rates = new Map<string, number>();
 
   constructor(private data: DataService) {
@@ -132,8 +148,9 @@ export class ReportsPage implements OnInit {
       pool += base - share;
       baseTotal += base;
       const key = b.motorcycleId;
-      const row = bikes.get(key) || { label: `${b.motorcycleModel} · ${b.motorcyclePlate}`, base: 0, rate, ball: 0, count: 0 };
+      const row = bikes.get(key) || { label: `${b.motorcycleModel} · ${b.motorcyclePlate}`, base: 0, rate, ball: 0, count: 0, days: 0 };
       row.base += base;
+      row.days += b.totalDays || 0;
       row.ball += share;
       row.count += 1;
       bikes.set(key, row);
@@ -148,5 +165,49 @@ export class ReportsPage implements OnInit {
       shop: shopHalf,
       total: ball + delivery + pool
     };
+    this.buildTransfers();
+  }
+
+  /**
+   * ใครต้องจ่ายใคร: เทียบ "เงินที่ถือไว้จริง" (ตามผู้รับเงินของแต่ละรายการ) กับ "เงินที่ควรได้"
+   * บอลไม่ได้รับเงินจากลูกค้าเอง จึงถือ 0 เสมอ
+   * ใครถือเกิน (diff > 0) จ่ายให้คนที่ถือขาด (diff < 0) จนครบ
+   */
+  private buildTransfers() {
+    let meowHeld = 0, shopHeld = 0, unknown = 0;
+    this.paidBookings.forEach((b) => {
+      const amt = b.totalAmount || 0;
+      if (b.receivedBy === 'meow') meowHeld += amt;
+      else if (b.receivedBy === 'shop') shopHeld += amt;
+      else unknown += amt;
+    });
+    this.unknownHeld = unknown;
+
+    const s = this.settlement;
+    const mk = (key: PersonKey, labelKey: string, held: number, due: number): PersonBalance =>
+      ({ key, labelKey, held, due, diff: held - due });
+    this.balances = [
+      mk('ball', 'REPORTS.BALL', 0, s.ball),
+      mk('meow', 'REPORTS.MEOW', meowHeld, s.meow),
+      mk('shop', 'REPORTS.SHOP', shopHeld, s.shop)
+    ];
+
+    const payers = this.balances.filter((p) => p.diff > 0).map((p) => ({ key: p.key, left: p.diff })).sort((a, b) => b.left - a.left);
+    const takers = this.balances.filter((p) => p.diff < 0).map((p) => ({ key: p.key, left: -p.diff })).sort((a, b) => b.left - a.left);
+    const out: Transfer[] = [];
+    let i = 0, j = 0;
+    while (i < payers.length && j < takers.length) {
+      const amount = Math.min(payers[i].left, takers[j].left);
+      if (amount > 0) out.push({ from: payers[i].key, to: takers[j].key, amount });
+      payers[i].left -= amount;
+      takers[j].left -= amount;
+      if (payers[i].left <= 0) i++;
+      if (takers[j].left <= 0) j++;
+    }
+    this.transfers = out;
+  }
+
+  labelOf(k: PersonKey): string {
+    return k === 'ball' ? 'REPORTS.BALL' : k === 'meow' ? 'REPORTS.MEOW' : 'REPORTS.SHOP';
   }
 }
