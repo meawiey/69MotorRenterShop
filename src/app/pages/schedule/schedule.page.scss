@@ -18,6 +18,7 @@
       margin-right: 5px;
       &.free { background: #22c55e; }
       &.busy { background: #ef4444; }
+      &.frame { background: #fff; border: 2px solid #2563eb; box-sizing: border-box; }
     }
   }
 }
@@ -68,7 +69,30 @@
   .moto-cell {
     .n { font-weight: 600; font-size: 13px; }
     .p { font-size: 11px; color: #6b7280; }
+    .c { font-size: 11px; color: #6b7280; display: flex; align-items: center; gap: 4px; }
+    .sw { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 1px solid #d1d5db; flex-shrink: 0; }
   }
+
+  th { .dow { font-size: 10px; color: #6b7280; line-height: 1.2; } .dn { font-weight: 600; } &.weekend .dow { color: #dc2626; } }
+  th.today-col { background: #eef2ff; }
+
+  td { position: relative; }
+
+  /* กรอบสีของแต่ละรอบการจอง: พื้นแดงต่อกันยาว แต่ขอบแยกว่ารอบไหนเริ่ม-จบ (วันส่งต่อแบ่งครึ่งช่อง) */
+  .segs { position: absolute; inset: 3px 0; display: flex; pointer-events: none; }
+  .seg {
+    flex: 1;
+    border-top: 2px solid var(--c);
+    border-bottom: 2px solid var(--c);
+    &.start { border-left: 2px solid var(--c); border-top-left-radius: 6px; border-bottom-left-radius: 6px; margin-left: 2px; }
+    &.end { border-right: 2px solid var(--c); border-top-right-radius: 6px; border-bottom-right-radius: 6px; margin-right: 2px; }
+    &.c0 { --c: #2563eb; }
+    &.c1 { --c: #7c3aed; }
+    &.c2 { --c: #ea580c; }
+    &.c3 { --c: #0d9488; }
+  }
+  /* ช่องที่มี 2 รอบ (ส่งต่อวันเดียวกัน) ให้เห็นรอยต่อ */
+  .segs .seg + .seg { margin-left: 0; }
 
   td.free { background: #dcfce7; }
   td.busy { background: #fee2e2; }
@@ -80,6 +104,6 @@
   .sched-scroll { max-height: 70vh; }
   .sched-table {
     .sticky-col { width: 104px; min-width: 104px; padding: 4px 6px; }
-    .moto-cell { .n { font-size: 12px; } .p { font-size: 10px; } }
+    .moto-cell { .n { font-size: 12px; } .p, .c { font-size: 10px; } }
   }
 }

@@ -3,13 +3,22 @@
 <div class="section-card">
   <div class="two-col">
     <ion-item fill="outline" class="fld">
-      <app-be-date-input [(ngModel)]="startDate" [label]="'SEARCH.PICKUP_DATETIME' | translate"></app-be-date-input>
+      <app-be-date-input [(ngModel)]="startDate" [label]="'BOOKING.START_DATE' | translate"></app-be-date-input>
     </ion-item>
     <ion-item fill="outline" class="fld">
-      <app-be-date-input [(ngModel)]="endDate" [label]="'SEARCH.RETURN_DATETIME' | translate"></app-be-date-input>
+      <app-be-date-input [(ngModel)]="endDate" [label]="'BOOKING.END_DATE' | translate"></app-be-date-input>
     </ion-item>
   </div>
-  <ion-button expand="block" (click)="search()">
+  <div class="two-col">
+    <ion-item fill="outline" class="fld">
+      <ion-input type="time" [(ngModel)]="startTime" [label]="'BOOKING.START_TIME' | translate" labelPlacement="stacked"></ion-input>
+    </ion-item>
+    <ion-item fill="outline" class="fld">
+      <ion-input type="time" [(ngModel)]="endTime" [label]="'BOOKING.END_TIME' | translate" labelPlacement="stacked"></ion-input>
+    </ion-item>
+  </div>
+  <p class="time-error" *ngIf="timesInvalid">{{ 'BOOKING.TIME_INVALID' | translate }}</p>
+  <ion-button expand="block" [disabled]="timesInvalid" (click)="search()">
     <ion-icon name="search-outline" slot="start"></ion-icon>
     {{ 'SEARCH.SEARCH_BTN' | translate }}
   </ion-button>
@@ -29,7 +38,9 @@
   </div>
 
   <div class="result-grid">
-    <div class="result-card" *ngFor="let r of filteredResults">
+    <div class="result-card" *ngFor="let r of filteredResults"
+         [class.clickable]="r.isAvailable" [attr.role]="r.isAvailable ? 'button' : null" [attr.tabindex]="r.isAvailable ? 0 : null"
+         (click)="book(r)" (keyup.enter)="book(r)">
       <ion-icon name="bicycle-outline"></ion-icon>
       <div class="r-name">{{ r.model }}</div>
       <div class="r-plate">{{ r.plate }}</div>
@@ -37,6 +48,7 @@
       <ion-badge [color]="r.isAvailable ? 'success' : 'danger'">
         {{ (r.isAvailable ? 'SEARCH.AVAILABLE' : 'SEARCH.NOT_AVAILABLE') | translate }}
       </ion-badge>
+      <div class="r-book" *ngIf="r.isAvailable">{{ 'SEARCH.BOOK_NOW' | translate }} ›</div>
     </div>
   </div>
 </div>

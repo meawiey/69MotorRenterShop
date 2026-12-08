@@ -2,6 +2,7 @@ import { BeDateInputComponent } from '../../components/be-date-input/be-date-inp
 import { BeDatePipe, formatBe, formatBeMonth } from '../../core/be-date.pipe';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import {
@@ -53,15 +54,40 @@ export class BookingPage implements OnInit {
   showToast = false;
   toastMsg = '';
 
-  constructor(private data: DataService) {
+  constructor(private data: DataService, private route: ActivatedRoute) {
     addIcons({ calendarOutline, chevronBackOutline, chevronForwardOutline, saveOutline });
   }
 
   async ngOnInit() {
     this.motos = await this.data.getAllMotorcycles();
     this.bookings = await this.data.getAllBookings();
+    this.applyPrefillFromQuery();
     this.buildCalendar();
     // ไม่เลือกรถให้ก่อน: ให้ผู้ใช้เลือกเอง ฟอร์มที่เหลือจะแสดงหลังเลือกรถ
+  }
+
+  /** มาจากหน้า "ค้นหารถว่าง": /booking?moto=<id>&start=YYYY-MM-DD&startTime=HH:mm&end=YYYY-MM-DD&endTime=HH:mm */
+  private applyPrefillFromQuery() {
+    const q = this.route.snapshot.queryParamMap;
+    const id = q.get('moto');
+    const moto = id ? this.motos.find((m) => m.id === id) : undefined;
+    if (!moto || moto.status === 'repair') return;
+    const iso = /^\d{4}-\d{2}-\d{2}$/;
+    this.selectedMotoId = moto.id!;
+    this.onMotoChange();
+    const start = q.get('start');
+    const end = q.get('end');
+    const hhmm = /^\d{2}:\d{2}$/;
+    const st = q.get('startTime');
+    const et = q.get('endTime');
+    if (st && hhmm.test(st)) this.startTime = st;
+    if (et && hhmm.test(et)) this.endTime = et;
+    if (start && iso.test(start)) {
+      this.startDate = start;
+      this.endDate = end && iso.test(end) && end >= start ? end : start;
+      this.calYear = Number(start.slice(0, 4));
+      this.calMonth0 = Number(start.slice(5, 7)) - 1;
+    }
   }
 
   /** คืนค่าทุกช่องเป็นเหมือนตอนเปิดหน้าครั้งแรก */

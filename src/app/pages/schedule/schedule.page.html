@@ -10,6 +10,7 @@
     <div class="legend">
       <span><i class="dot free"></i>{{ 'SCHEDULE.AVAILABLE' | translate }}</span>
       <span><i class="dot busy"></i>{{ 'SCHEDULE.BUSY' | translate }}</span>
+      <span><i class="dot frame"></i>{{ 'SCHEDULE.FRAME' | translate }}</span>
     </div>
   </div>
 
@@ -18,7 +19,10 @@
       <thead>
         <tr>
           <th class="sticky-col">{{ 'MOTO.MODEL' | translate }}</th>
-          <th *ngFor="let d of days" [class.today-col]="d === today">{{ dayNum(d) }}</th>
+          <th *ngFor="let d of days" [class.today-col]="d === today" [class.weekend]="isWeekend(d)">
+            <div class="dow">{{ dow(d) }}</div>
+            <div class="dn">{{ dayNum(d) }}</div>
+          </th>
         </tr>
       </thead>
       <tbody>
@@ -26,8 +30,16 @@
           <td class="sticky-col moto-cell">
             <div class="n">{{ m.model }}</div>
             <div class="p">{{ m.plate }}</div>
+            <div class="c" *ngIf="m.color">
+              <i class="sw" *ngIf="swatch(m.color)" [style.background]="swatch(m.color)"></i>{{ m.color }}
+            </div>
           </td>
-          <td *ngFor="let d of days" [class.busy]="isBusy(m.id!, d)" [class.free]="!isBusy(m.id!, d)" [class.today-col]="d === today"></td>
+          <td *ngFor="let d of days" [class.busy]="isBusy(m.id!, d)" [class.free]="!isBusy(m.id!, d)" [class.today-col]="d === today">
+            <div class="segs" *ngIf="segsOf(m.id!, d).length > 0">
+              <span class="seg" *ngFor="let s of segsOf(m.id!, d)"
+                    [ngClass]="'c' + s.color" [class.start]="s.start" [class.end]="s.end" [title]="s.tip"></span>
+            </div>
+          </td>
         </tr>
       </tbody>
     </table>
