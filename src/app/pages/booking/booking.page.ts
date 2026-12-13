@@ -36,6 +36,8 @@ export class BookingPage implements OnInit {
   customerName = '';
   contactChannel: ContactChannel | '' = '';
   contactDetail = '';
+  deliveryLocation = '';
+  helmets = 1;
   readonly channels = CONTACT_CHANNELS;
   startDate = todayIso();
   startTime = '09:00';
@@ -96,6 +98,8 @@ export class BookingPage implements OnInit {
     this.customerName = '';
     this.contactChannel = '';
     this.contactDetail = '';
+    this.deliveryLocation = '';
+    this.helmets = 1;
     this.startDate = todayIso();
     this.startTime = '09:00';
     this.endDate = todayIso();
@@ -190,6 +194,8 @@ export class BookingPage implements OnInit {
         customerName: this.customerName.trim(),
         contactChannel: this.contactChannel,
         contactDetail: this.contactDetail.trim(),
+        deliveryLocation: this.deliveryLocation.trim(),
+        helmets: Math.max(0, Math.floor(Number(this.helmets) || 0)),
         startDate: this.startDate,
         startTime: this.startTime,
         endDate: this.endDate,

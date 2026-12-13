@@ -19,6 +19,11 @@
         <span class="chan" *ngIf="b.contactChannel">{{ contactLabelKey(b.contactChannel) | translate }}</span>
         <span>{{ b.contactDetail }}</span>
       </div>
+      <div class="bi-place" *ngIf="b.deliveryLocation">📍 {{ b.deliveryLocation }}</div>
+      <div class="bi-extra" *ngIf="b.helmets || b.fuelFine">
+        <span *ngIf="b.helmets">🪖 {{ 'BOOKING.HELMETS' | translate }} {{ b.helmets }}</span>
+        <span class="fine" *ngIf="b.fuelFine">⛽ {{ 'BOOKING.FUEL_FINE' | translate }} ฿{{ b.fuelFine | number }} <small>({{ b.fuelFineDate | beDate }})</small></span>
+      </div>
       <div class="bi-period">{{ b.startDate | beDate }} {{ b.startTime }} → {{ b.endDate | beDate }} {{ b.endTime }} · <strong>{{ b.totalDays | number:'1.0-1' }} {{ 'COMMON.DAYS' | translate }}</strong></div>
       <div class="bi-money">
         <span>฿{{ b.totalAmount | number }}</span>
@@ -99,6 +104,10 @@
           </ion-item>
         </div>
 
+        <ion-item fill="outline" class="fld">
+          <ion-input [(ngModel)]="form.deliveryLocation" [label]="'BOOKING.LOCATION' | translate" [placeholder]="'BOOKING.LOCATION_HINT' | translate" labelPlacement="floating"></ion-input>
+        </ion-item>
+
         <div class="two-col">
           <ion-item fill="outline" class="fld">
             <app-be-date-input [(ngModel)]="form.startDate" [label]="'BOOKING.START_DATE' | translate"></app-be-date-input>
@@ -132,6 +141,19 @@
           </ion-item>
           <ion-item fill="outline" class="fld">
             <ion-input type="number" min="0" [(ngModel)]="form.deposit" [label]="'BOOKING.DEPOSIT' | translate" labelPlacement="floating"></ion-input>
+          </ion-item>
+        </div>
+
+        <ion-item fill="outline" class="fld">
+          <ion-input type="number" min="0" step="1" [(ngModel)]="form.helmets" [label]="'BOOKING.HELMETS' | translate" labelPlacement="floating"></ion-input>
+        </ion-item>
+
+        <div class="two-col fine-row">
+          <ion-item fill="outline" class="fld">
+            <ion-input type="number" min="0" [(ngModel)]="form.fuelFine" (ionInput)="onFineInput()" [label]="'BOOKING.FUEL_FINE' | translate" [helperText]="'BOOKING.FUEL_FINE_HINT' | translate" labelPlacement="floating"></ion-input>
+          </ion-item>
+          <ion-item fill="outline" class="fld" *ngIf="hasFine">
+            <app-be-date-input [(ngModel)]="form.fuelFineDate" [label]="'BOOKING.FUEL_FINE_DATE' | translate"></app-be-date-input>
           </ion-item>
         </div>
 

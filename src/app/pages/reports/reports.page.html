@@ -21,6 +21,11 @@
     <div class="stat-label">{{ 'REPORTS.INCOME' | translate }}</div>
     <div class="stat-value">฿{{ totalIncome | number }}</div>
   </div>
+  <div class="stat-card" *ngIf="fuelFineTotal > 0">
+    <ion-icon name="wallet-outline" color="warning"></ion-icon>
+    <div class="stat-label">{{ 'BOOKING.FUEL_FINE' | translate }}</div>
+    <div class="stat-value">฿{{ fuelFineTotal | number }}</div>
+  </div>
   <div class="stat-card">
     <ion-icon name="receipt-outline" color="primary"></ion-icon>
     <div class="stat-label">{{ 'REPORTS.BOOKINGS_COUNT' | translate }}</div>
@@ -46,11 +51,56 @@
   </div>
 </div>
 
-<div class="section-card split-card" *ngIf="paidBookings.length > 0">
+<div class="section-card split-card" *ngIf="paidBookings.length > 0 || fuelFineTotal > 0">
   <h2>{{ 'REPORTS.SPLIT_TITLE' | translate }}</h2>
 
-  <!-- ตารางรายคัน -->
-  <div class="sp-table">
+  <!-- สลับมุมมอง: เรียงตามวัน (ค่าเริ่มต้น) / เรียงตามรถ -->
+  <ion-segment class="view-tabs" [(ngModel)]="view" [value]="view">
+    <ion-segment-button value="day"><ion-label>{{ 'REPORTS.VIEW_DAY' | translate }}</ion-label></ion-segment-button>
+    <ion-segment-button value="car"><ion-label>{{ 'REPORTS.VIEW_CAR' | translate }}</ion-label></ion-segment-button>
+  </ion-segment>
+
+  <!-- มุมมอง A: เรียงตามวัน (ทุกรายการ เรียงตามวันที่รับเงิน ใหม่สุดอยู่บน) -->
+  <div class="sp-table" *ngIf="view === 'day'">
+    <div class="sp-head">
+      <span>{{ 'REPORTS.LINE' | translate }}</span>
+      <span class="num">{{ 'REPORTS.BASE' | translate }}</span>
+      <span class="num">{{ 'REPORTS.BALL' | translate }}</span>
+    </div>
+    <ng-container *ngFor="let g of dayGroups">
+      <div class="sp-date">
+        <strong>{{ g.date | beDate }}</strong>
+        <span>{{ 'REPORTS.ITEMS' | translate:{ count: g.lines.length } }}</span>
+      </div>
+      <div class="sp-row" *ngFor="let l of g.lines">
+        <div class="sp-car">
+          <strong>{{ l.label }}</strong>
+          <small *ngIf="l.kind === 'rental'">
+            {{ l.customer }}<ng-container *ngIf="l.customer"> · </ng-container>{{ l.days | number:'1.0-1' }} {{ 'COMMON.DAYS' | translate }} · {{ 'REPORTS.RATE' | translate }} {{ l.rate | number:'1.0-3' }}
+            · {{ 'RECEIVER.RECEIVED_BY' | translate }} {{ receiverName(l.receiverKey) | translate }}
+          </small>
+          <small *ngIf="l.kind === 'fine'" class="fine-tag">
+            ⛽ {{ 'BOOKING.FUEL_FINE' | translate }}<ng-container *ngIf="l.customer"> · {{ l.customer }}</ng-container> → {{ 'REPORTS.SHOP' | translate }}
+          </small>
+        </div>
+        <div class="num" [class.fine]="l.kind === 'fine'">฿{{ l.base | number }}</div>
+        <div class="num ball">{{ l.kind === 'fine' ? '-' : '฿' + (l.ball | number) }}</div>
+      </div>
+    </ng-container>
+    <div class="sp-row sum">
+      <div class="sp-car"><strong>{{ 'REPORTS.SUM' | translate }}</strong></div>
+      <div class="num">฿{{ settlement.baseTotal | number }}</div>
+      <div class="num ball">฿{{ settlement.ball | number }}</div>
+    </div>
+    <div class="sp-row sum fine-sum" *ngIf="fuelFineTotal > 0">
+      <div class="sp-car"><strong>{{ 'BOOKING.FUEL_FINE' | translate }}</strong></div>
+      <div class="num fine">฿{{ fuelFineTotal | number }}</div>
+      <div class="num"></div>
+    </div>
+  </div>
+
+  <!-- มุมมอง B: เรียงตามรถ -->
+  <div class="sp-table" *ngIf="view === 'car'">
     <div class="sp-head">
       <span>{{ 'REPORTS.CAR' | translate }}</span>
       <span class="num">{{ 'REPORTS.BASE' | translate }}</span>
@@ -86,7 +136,7 @@
     <div class="person p-shop">
       <div class="p-name">{{ 'REPORTS.SHOP' | translate }}</div>
       <div class="p-amount">฿{{ settlement.shop | number }}</div>
-      <div class="p-note">{{ 'REPORTS.HALF_SHORT' | translate }} ฿{{ settlement.shopHalf | number }}</div>
+      <div class="p-note">{{ 'REPORTS.HALF_SHORT' | translate }} ฿{{ settlement.shopHalf | number }}<ng-container *ngIf="settlement.fuelFine > 0"><br>+ {{ 'BOOKING.FUEL_FINE' | translate }} ฿{{ settlement.fuelFine | number }}</ng-container></div>
     </div>
   </div>
 

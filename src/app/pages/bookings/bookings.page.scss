@@ -90,3 +90,7 @@
 @media (max-width: 576px) {
   .pager ion-button { --padding-start: 8px; --padding-end: 8px; }
 }
+
+.bi-place { font-size: 13px; color: #0f766e; overflow-wrap: anywhere; margin-top: 2px; }
+
+.bi-extra { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; color: #374151; margin-top: 2px; .fine { color: #b45309; } small { color: #9ca3af; } }

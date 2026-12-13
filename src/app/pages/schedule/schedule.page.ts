@@ -1,26 +1,29 @@
 import { formatBeMonth } from '../../core/be-date.pipe';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
-import { IonButton, IonIcon, IonSpinner } from '@ionic/angular/standalone';
+import { IonButton, IonIcon, IonSpinner, IonModal } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { chevronBackOutline, chevronForwardOutline } from 'ionicons/icons';
+import { chevronBackOutline, chevronForwardOutline, createOutline } from 'ionicons/icons';
 import { DataService } from '../../core/data.service';
 import { Motorcycle } from '../../models/motorcycle.model';
 import { Booking } from '../../models/booking.model';
+import { BeDatePipe } from '../../core/be-date.pipe';
+import { contactLabelKey, receiverLabelKey } from '../../core/booking-options';
 import { LanguageService } from '../../core/language.service';
 import { monthDays, isDateWithin, todayIso, isoToDate } from '../../core/date-utils';
 import { PageHeaderComponent } from '../../components/page-header/page-header.component';
 
 /** ส่วนของการจอง 1 รอบ ที่ทับอยู่ในช่องวัน 1 ช่อง */
-interface Seg { color: number; start: boolean; end: boolean; tip: string; }
+interface Seg { color: number; start: boolean; end: boolean; tip: string; time: string; b: Booking; }
 
 const FRAME_COLORS = 4; // วนสีกรอบ 4 สี ให้การจองที่ติดกันของรถคันเดียวกันสีไม่ซ้ำกัน
 
 @Component({
   selector: 'app-schedule',
   standalone: true,
-  imports: [CommonModule, TranslateModule, IonButton, IonIcon, IonSpinner, PageHeaderComponent],
+  imports: [CommonModule, TranslateModule, BeDatePipe, IonButton, IonIcon, IonSpinner, IonModal, PageHeaderComponent],
   templateUrl: './schedule.page.html',
   styleUrls: ['./schedule.page.scss']
 })
@@ -37,8 +40,8 @@ export class SchedulePage implements OnInit {
   /** segs[motoId][day] = รอบการจองที่ครอบวันนั้น (เรียงตามวันที่เริ่ม) */
   private segs = new Map<string, Map<string, Seg[]>>();
 
-  constructor(private data: DataService, public lang: LanguageService) {
-    addIcons({ chevronBackOutline, chevronForwardOutline });
+  constructor(private data: DataService, public lang: LanguageService, private router: Router) {
+    addIcons({ chevronBackOutline, chevronForwardOutline, createOutline });
   }
 
   async ngOnInit() {
@@ -65,12 +68,38 @@ export class SchedulePage implements OnInit {
         this.days.forEach((d) => {
           if (!isDateWithin(d, b.startDate, b.endDate)) return;
           const list = perDay.get(d) || [];
-          list.push({ color: i % FRAME_COLORS, start: d === b.startDate, end: d === b.endDate, tip });
+          const start = d === b.startDate, end = d === b.endDate;
+          // แสดงเวลาเล็กๆ ในช่องวันส่ง/วันคืน (ถ้าเป็นวันเดียวกันทั้งส่งและคืน ดูในหน้ารายละเอียด)
+          const time = start && !end ? (b.startTime || '') : end && !start ? (b.endTime || '') : '';
+          list.push({ color: i % FRAME_COLORS, start, end, tip, time, b });
           perDay.set(d, list);
         });
       });
       this.segs.set(m.id!, perDay);
     });
+  }
+
+  // ---------- รายละเอียดการจอง (กดช่องที่มีการจอง) ----------
+  readonly contactLabelKey = contactLabelKey;
+  readonly receiverLabelKey = receiverLabelKey;
+  detailOpen = false;
+  detailMoto: Motorcycle | null = null;
+  detailDay = '';
+  detailBookings: Booking[] = [];
+
+  openDetail(m: Motorcycle, day: string) {
+    const list = this.segsOf(m.id!, day).map((s) => s.b);
+    if (list.length === 0) return;
+    this.detailMoto = m;
+    this.detailDay = day;
+    this.detailBookings = list;
+    this.detailOpen = true;
+  }
+
+  /** ปุ่มแก้ไขใน modal -> ไปหน้าประวัติการจอง และเปิดหน้าแก้ไขของการจองนั้นเลย */
+  editBooking(b: Booking) {
+    this.detailOpen = false;
+    this.router.navigate(['/bookings'], { queryParams: { edit: b.id } });
   }
 
   segsOf(motoId: string, day: string): Seg[] {

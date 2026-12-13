@@ -3,6 +3,7 @@ import { BeDatePipe, formatBe, formatBeMonth } from '../../core/be-date.pipe';
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import {
   IonButton, IonIcon, IonBadge, IonSpinner, IonToast, IonChip, IonModal, IonHeader, IonToolbar,
@@ -15,16 +16,20 @@ import { firstValueFrom } from 'rxjs';
 import { DataService } from '../../core/data.service';
 import { Booking, ContactChannel, ReceivedBy } from '../../models/booking.model';
 import { CONTACT_CHANNELS, RECEIVERS, contactLabelKey, receiverLabelKey } from '../../core/booking-options';
-import { rentalDays, bookingsOverlap, endAfterStart } from '../../core/date-utils';
+import { rentalDays, bookingsOverlap, endAfterStart, todayIso } from '../../core/date-utils';
 import { PageHeaderComponent } from '../../components/page-header/page-header.component';
 
 type Filter = 'all' | 'unpaid' | 'paid';
-type Kind = 'text' | 'money' | 'channel' | 'receiver' | 'date' | 'time';
+type Kind = 'text' | 'count' | 'money' | 'channel' | 'receiver' | 'date' | 'time';
 
 interface FormState {
   customerName: string;
   contactChannel: ContactChannel | '';
   contactDetail: string;
+  deliveryLocation: string;
+  helmets: number | string;
+  fuelFine: number | string;
+  fuelFineDate: string;
   startDate: string;
   startTime: string;
   endDate: string;
@@ -47,6 +52,8 @@ const FIELDS: { key: keyof FormState; label: string; kind: Kind }[] = [
   { key: 'customerName', label: 'BOOKING.CUSTOMER_NAME', kind: 'text' },
   { key: 'contactChannel', label: 'CONTACT.CHANNEL', kind: 'channel' },
   { key: 'contactDetail', label: 'CONTACT.DETAIL', kind: 'text' },
+  { key: 'deliveryLocation', label: 'BOOKING.LOCATION', kind: 'text' },
+  { key: 'helmets', label: 'BOOKING.HELMETS', kind: 'count' },
   { key: 'startDate', label: 'BOOKING.START_DATE', kind: 'date' },
   { key: 'startTime', label: 'BOOKING.START_TIME', kind: 'time' },
   { key: 'endDate', label: 'BOOKING.END_DATE', kind: 'date' },
@@ -55,6 +62,8 @@ const FIELDS: { key: keyof FormState; label: string; kind: Kind }[] = [
   { key: 'deliveryFee', label: 'BOOKING.DELIVERY_FEE', kind: 'money' },
   { key: 'discount', label: 'BOOKING.DISCOUNT', kind: 'money' },
   { key: 'deposit', label: 'BOOKING.DEPOSIT', kind: 'money' },
+  { key: 'fuelFine', label: 'BOOKING.FUEL_FINE', kind: 'money' },
+  { key: 'fuelFineDate', label: 'BOOKING.FUEL_FINE_DATE', kind: 'date' },
   { key: 'receivedBy', label: 'RECEIVER.RECEIVED_BY', kind: 'receiver' }
 ];
 
@@ -94,13 +103,23 @@ export class BookingsPage implements OnInit {
   constructor(
     private data: DataService,
     private alertCtrl: AlertController,
-    private translate: TranslateService
+    private translate: TranslateService,
+    private route: ActivatedRoute,
+    private router: Router
   ) {
     addIcons({ receiptOutline, trashOutline, createOutline, closeOutline, arrowForwardOutline, chevronBackOutline, chevronForwardOutline });
   }
 
   async ngOnInit() {
     await this.load();
+    // มาจากหน้าตารางเวลา: /bookings?edit=<id> -> เปิดหน้าแก้ไขของการจองนั้นเลย
+    const editId = this.route.snapshot.queryParamMap.get('edit');
+    if (editId) {
+      const target = this.items.find((x) => x.id === editId);
+      // รอให้หน้าวาดเสร็จก่อน ไม่งั้น modal ที่ตั้ง isOpen ตั้งแต่ต้นจะไม่เปิด
+      if (target) setTimeout(() => this.openEdit(target), 150);
+      this.router.navigate([], { queryParams: { edit: null }, queryParamsHandling: 'merge', replaceUrl: true });
+    }
   }
 
   async load() {
@@ -196,6 +215,10 @@ export class BookingsPage implements OnInit {
       customerName: b.customerName ?? '',
       contactChannel: b.contactChannel ?? '',
       contactDetail: b.contactDetail ?? '',
+      deliveryLocation: b.deliveryLocation ?? '',
+      helmets: b.helmets ?? 0,
+      fuelFine: b.fuelFine ?? 0,
+      fuelFineDate: b.fuelFineDate ?? '',
       startDate: b.startDate,
       startTime: b.startTime,
       endDate: b.endDate,
@@ -215,6 +238,11 @@ export class BookingsPage implements OnInit {
       customerName: (f.customerName || '').trim(),
       contactChannel: f.contactChannel || '',
       contactDetail: (f.contactDetail || '').trim(),
+      deliveryLocation: (f.deliveryLocation || '').trim(),
+      helmets: Math.floor(num(f.helmets)),
+      fuelFine: num(f.fuelFine),
+      // มีค่าปรับ แต่ยังไม่ระบุวันที่ -> ใช้วันนี้ (วันที่เพิ่มค่าปรับ) ไม่มีค่าปรับ -> ไม่เก็บวันที่
+      fuelFineDate: num(f.fuelFine) > 0 ? (f.fuelFineDate || todayIso()) : '',
       startDate: f.startDate,
       startTime: f.startTime,
       endDate: f.endDate,
@@ -232,6 +260,15 @@ export class BookingsPage implements OnInit {
     this.form = this.toForm(b);
     this.step = 'form';
     this.changes = [];
+  }
+
+  get hasFine(): boolean {
+    return num(this.form?.fuelFine) > 0;
+  }
+
+  /** พิมพ์ค่าปรับ -> ถ้ายังไม่มีวันที่ ใส่วันนี้ให้ (วันที่เพิ่มค่าปรับ) */
+  onFineInput() {
+    if (num(this.form.fuelFine) > 0 && !this.form.fuelFineDate) this.form.fuelFineDate = todayIso();
   }
 
   closeEdit() {
@@ -278,6 +315,7 @@ export class BookingsPage implements OnInit {
   private fmt(kind: Kind, v: unknown): string {
     const empty = this.translate.instant('BOOKINGS.EMPTY_VALUE');
     if (kind === 'money') return '฿' + Number(v || 0).toLocaleString();
+    if (kind === 'count') return String(Number(v) || 0);
     if (!v && v !== 0) return empty;
     if (kind === 'channel') return this.translate.instant('CONTACT.' + String(v).toUpperCase());
     if (kind === 'receiver') return this.translate.instant('RECEIVER.' + String(v).toUpperCase());
@@ -340,6 +378,10 @@ export class BookingsPage implements OnInit {
         customerName: cur.customerName,
         contactChannel: cur.contactChannel,
         contactDetail: cur.contactDetail,
+        deliveryLocation: cur.deliveryLocation,
+        helmets: cur.helmets,
+        fuelFine: cur.fuelFine,
+        fuelFineDate: cur.fuelFineDate,
         startDate: cur.startDate,
         startTime: cur.startTime,
         endDate: cur.endDate,

@@ -25,7 +25,7 @@ interface ScheduleItem {
 }
 
 /** ระยะเวลาแจ้งเตือนก่อนหมดอายุ (เดือน) */
-const EXPIRY_ALERT_MONTHS = 2;
+const EXPIRY_ALERT_MONTHS = 3;
 
 interface InsuranceAlert {
   kind: 'insurance' | 'tax';

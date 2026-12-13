@@ -9,6 +9,10 @@ export interface Booking {
   customerName?: string;
   contactChannel?: ContactChannel | ''; // ช่องทางติดต่อ
   contactDetail?: string;               // รายละเอียด เช่น เบอร์โทร / ชื่อไลน์
+  helmets?: number;                     // จำนวนหมวกกันน็อกที่ให้ไป
+  fuelFine?: number;                    // ค่าปรับน้ำมัน (บาท) -> เป็นรายได้ของร้าน/แม่ ไม่รวมใน totalAmount
+  fuelFineDate?: string;                // วันที่เพิ่มค่าปรับ (ISO) ใช้เป็นวันที่ในรายงาน
+  deliveryLocation?: string;            // สถานที่ส่งรถ / นัดรับ-ส่ง
   startDate: string;   // ISO date (YYYY-MM-DD)
   startTime: string;   // HH:mm
   endDate: string;     // ISO date (YYYY-MM-DD)

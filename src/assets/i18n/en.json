@@ -103,7 +103,8 @@
     "OPEN_DETAIL": "Motorcycle details",
     "DEPOSIT": "Deposit",
     "NOT_PAID": "Unpaid",
-    "TITLE_FILTERED": "{{filter}}"
+    "TITLE_FILTERED": "{{filter}}",
+    "IN_USE_RANGE": "In use: {{from}} → {{to}}"
   },
   "BOOKING": {
     "TITLE": "New Booking",
@@ -127,7 +128,13 @@
     "TOTAL_WITH_DEPOSIT": "Total (incl. deposit)",
     "CONFLICT": "This motorcycle is not available for the selected date/time (same-day hand-off is fine if the times don't overlap)",
     "SELECT_FIRST": "Please select a motorcycle first",
-    "TIME_INVALID": "The return time must be after the pickup time"
+    "TIME_INVALID": "The return time must be after the pickup time",
+    "LOCATION": "Delivery location",
+    "LOCATION_HINT": "e.g. hotel / airport / pier",
+    "HELMETS": "Helmets",
+    "FUEL_FINE": "Fuel fine",
+    "FUEL_FINE_DATE": "Fine date",
+    "FUEL_FINE_HINT": "Goes to the shop"
   },
   "SEARCH": {
     "TITLE": "Search Availability",
@@ -193,14 +200,29 @@
     "DUE": "Should get",
     "PAYS": "pays",
     "NO_TRANSFER": "No payments needed, everything balances",
-    "UNKNOWN_WARN": "Older bookings with no receiver (฿{{amount}}) are not included in the transfers. Set the receiver in Booking history."
+    "UNKNOWN_WARN": "Older bookings with no receiver (฿{{amount}}) are not included in the transfers. Set the receiver in Booking history.",
+    "VIEW_DAY": "By date",
+    "VIEW_CAR": "By motorcycle",
+    "LINE": "Item"
   },
   "SCHEDULE": {
     "TITLE": "Schedule",
     "AVAILABLE": "Available",
     "BUSY": "Busy",
     "TODAY": "Today",
-    "FRAME": "Colored frame = each booking"
+    "FRAME": "Colored frame = each booking",
+    "DETAIL_TITLE": "Booking details",
+    "CUSTOMER": "Customer",
+    "CONTACT": "Contact",
+    "PERIOD": "Period",
+    "LOCATION": "Delivery location",
+    "MONEY": "Amount",
+    "DEPOSIT": "Deposit",
+    "PAYMENT": "Payment",
+    "NOT_PAID": "Not paid yet",
+    "NO_PLACE": "Not specified",
+    "CLOSE": "Close",
+    "BOOKING_N": "Booking {{n}}"
   },
   "COMMON": {
     "SAVE": "Save",

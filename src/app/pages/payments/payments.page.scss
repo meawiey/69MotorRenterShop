@@ -48,7 +48,7 @@
     .status-cell ion-button { margin-left: 0; }
   }
 
-  .pager { gap: 10px; ion-button { flex: 1; } }
+  .pager { gap: 6px; ion-button { flex: 0 0 auto; --padding-start: 8px; --padding-end: 8px; } }
 }
 
 .pager {
@@ -63,3 +63,6 @@
   .pay-row .status-cell { flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
   .who-badge { margin-left: 0; }
 }
+
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.pager .page-info { flex: 1; text-align: center; font-size: 13px; color: #6b7280; }

@@ -49,7 +49,9 @@
             <ion-icon name="call-outline"></ion-icon>
             <span><strong *ngIf="b.contactChannel">{{ contactLabelKey(b.contactChannel) | translate }}</strong> {{ b.contactDetail }}</span>
           </div>
-          <div class="bb-period">{{ b.startDate | beDate }} {{ b.startTime }} → {{ b.endDate | beDate }} {{ b.endTime }}</div>
+          <div class="bb-line place" *ngIf="b.deliveryLocation"><ion-icon name="location-outline"></ion-icon><span><strong>{{ 'BOOKING.LOCATION' | translate }}:</strong> {{ b.deliveryLocation }}</span></div>
+          <div class="bb-until" *ngIf="r.status === 'rented'">{{ 'STATUS_PAGE.IN_USE_RANGE' | translate:{ from: (b.startDate | beDate) + ' ' + b.startTime, to: (b.endDate | beDate) + ' ' + b.endTime } }}</div>
+          <div class="bb-period" *ngIf="r.status !== 'rented'">{{ b.startDate | beDate }} {{ b.startTime }} → {{ b.endDate | beDate }} {{ b.endTime }}</div>
           <div class="bb-money">
             <span>฿{{ b.totalAmount | number }}</span>
             <span class="muted" *ngIf="b.deposit"> · {{ 'STATUS_PAGE.DEPOSIT' | translate }} ฿{{ b.deposit | number }}</span>

@@ -5,7 +5,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { IonIcon, IonSpinner, IonBadge, IonChip, IonButton } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { bicycleOutline, chevronBackOutline, chevronForwardOutline, personOutline, callOutline } from 'ionicons/icons';
+import { bicycleOutline, chevronBackOutline, chevronForwardOutline, personOutline, callOutline, locationOutline } from 'ionicons/icons';
 import { Subscription } from 'rxjs';
 import { DataService } from '../../core/data.service';
 import { LanguageService } from '../../core/language.service';
@@ -25,7 +25,7 @@ interface Row {
   moto: Motorcycle;
   status: EffectiveStatus;
   booking: Booking | null; // การจองที่คร่อมวันนี้ (ไม่มี = ไม่แสดงรายละเอียด)
-  pickup: boolean;         // มีส่งรถวันนี้
+  pickup: boolean;         // มีรับรถวันนี้
   ret: boolean;            // มีคืนรถวันนี้
   cells: Cell[];
 }
@@ -61,7 +61,7 @@ export class StatusOverviewPage implements OnInit, OnDestroy {
     private router: Router,
     public lang: LanguageService
   ) {
-    addIcons({ bicycleOutline, chevronBackOutline, chevronForwardOutline, personOutline, callOutline });
+    addIcons({ bicycleOutline, chevronBackOutline, chevronForwardOutline, personOutline, callOutline, locationOutline });
   }
 
   async ngOnInit() {

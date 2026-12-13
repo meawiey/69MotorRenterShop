@@ -24,6 +24,14 @@
       </ion-item>
     </div>
 
+    <ion-item fill="outline" class="fld">
+      <ion-input [(ngModel)]="deliveryLocation" [label]="'BOOKING.LOCATION' | translate" [placeholder]="'BOOKING.LOCATION_HINT' | translate" labelPlacement="floating"></ion-input>
+    </ion-item>
+
+    <ion-item fill="outline" class="fld">
+      <ion-input type="number" min="0" step="1" [(ngModel)]="helmets" [label]="'BOOKING.HELMETS' | translate" labelPlacement="floating"></ion-input>
+    </ion-item>
+
     <div class="two-col">
       <ion-item fill="outline" class="fld">
         <app-be-date-input [(ngModel)]="startDate" [label]="'BOOKING.START_DATE' | translate"></app-be-date-input>

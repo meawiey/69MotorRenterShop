@@ -94,6 +94,14 @@
   /* ช่องที่มี 2 รอบ (ส่งต่อวันเดียวกัน) ให้เห็นรอยต่อ */
   .segs .seg + .seg { margin-left: 0; }
 
+  td.has-seg { cursor: pointer; }
+  .seg { position: relative; }
+  .seg .t {
+    position: absolute; top: 50%; left: 2px; transform: translateY(-50%);
+    font-style: normal; font-size: 8px; line-height: 1; color: #374151; white-space: nowrap;
+  }
+  .seg.at-end .t { left: auto; right: 2px; }
+
   td.free { background: #dcfce7; }
   td.busy { background: #fee2e2; }
   .today-col { outline: 2px solid #6366f1; outline-offset: -2px; }
