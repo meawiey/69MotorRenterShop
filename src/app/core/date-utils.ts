@@ -100,3 +100,8 @@ export function rentalDays(startDate: string, startTime: string, endDate: string
   const extra = rem > 720 ? 1 : rem > 120 ? 0.5 : 0;
   return Math.max(1, full + extra);
 }
+
+/** เวลาปัจจุบันรูปแบบ HH:mm (เวลาเครื่อง) */
+export function nowHm(d: Date = new Date()): string {
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}

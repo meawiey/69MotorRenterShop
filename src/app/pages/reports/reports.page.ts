@@ -171,7 +171,8 @@ export class ReportsPage implements OnInit {
     this.paidBookings.forEach((b) => {
       const d = Math.min(b.deliveryFee || 0, b.totalAmount || 0);
       const base = Math.max(0, (b.totalAmount || 0) - d);
-      const rate = this.rates.get(b.motorcycleId) || 0;
+      // ใช้อัตราที่เก็บในการจอง (แก้ได้ต่อรายการ) ถ้าไม่มี (การจองเก่า) ใช้ค่าของรถ
+      const rate = b.ballRate ?? (this.rates.get(b.motorcycleId) || 0);
       // toFixed กันเศษทศนิยมลอยตัว เช่น 1000 x 0.133 = 133.00000000000003 จะได้ไม่ถูกปัดขึ้นเป็น 134
       const share = Math.ceil(Number((base * rate).toFixed(6)));
       delivery += d;

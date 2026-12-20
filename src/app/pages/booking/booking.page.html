@@ -55,6 +55,9 @@
         <ion-input type="number" [(ngModel)]="pricePerDay" [label]="'BOOKING.PRICE_PER_DAY' | translate" labelPlacement="floating"></ion-input>
       </ion-item>
       <ion-item fill="outline" class="fld">
+        <ion-input type="number" step="0.001" min="0" [(ngModel)]="ballRate" [label]="'MOTO.BALL_RATE' | translate" [helperText]="'BOOKING.BALL_RATE_HINT' | translate" labelPlacement="floating" placeholder="0.125"></ion-input>
+      </ion-item>
+      <ion-item fill="outline" class="fld">
         <ion-input type="number" [(ngModel)]="deliveryFee" [label]="'BOOKING.DELIVERY_FEE' | translate" labelPlacement="floating"></ion-input>
       </ion-item>
     </div>

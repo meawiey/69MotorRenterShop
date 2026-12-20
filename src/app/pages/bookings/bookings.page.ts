@@ -20,7 +20,7 @@ import { rentalDays, bookingsOverlap, endAfterStart, todayIso } from '../../core
 import { PageHeaderComponent } from '../../components/page-header/page-header.component';
 
 type Filter = 'all' | 'unpaid' | 'paid';
-type Kind = 'text' | 'count' | 'money' | 'channel' | 'receiver' | 'date' | 'time';
+type Kind = 'text' | 'rate' | 'count' | 'money' | 'channel' | 'receiver' | 'date' | 'time';
 
 interface FormState {
   customerName: string;
@@ -35,6 +35,7 @@ interface FormState {
   endDate: string;
   endTime: string;
   pricePerDay: number | string;
+  ballRate: number | string;
   deliveryFee: number | string;
   discount: number | string;
   deposit: number | string;
@@ -59,6 +60,7 @@ const FIELDS: { key: keyof FormState; label: string; kind: Kind }[] = [
   { key: 'endDate', label: 'BOOKING.END_DATE', kind: 'date' },
   { key: 'endTime', label: 'BOOKING.END_TIME', kind: 'time' },
   { key: 'pricePerDay', label: 'BOOKING.PRICE_PER_DAY', kind: 'money' },
+  { key: 'ballRate', label: 'MOTO.BALL_RATE', kind: 'rate' },
   { key: 'deliveryFee', label: 'BOOKING.DELIVERY_FEE', kind: 'money' },
   { key: 'discount', label: 'BOOKING.DISCOUNT', kind: 'money' },
   { key: 'deposit', label: 'BOOKING.DEPOSIT', kind: 'money' },
@@ -98,6 +100,8 @@ export class BookingsPage implements OnInit {
   form!: FormState;
   step: 'form' | 'review' = 'form';
   changes: Change[] = [];
+  /** อัตราบอลปัจจุบันของแต่ละคัน ใช้เป็นค่าเริ่มต้นของการจองเก่าที่ยังไม่เคยเก็บอัตรา */
+  private motoRates = new Map<string, number>();
   saving = false;
 
   constructor(
@@ -125,7 +129,8 @@ export class BookingsPage implements OnInit {
   async load() {
     this.loading = true;
     try {
-      const all = await this.data.getAllBookings();
+      const [all, motos] = await Promise.all([this.data.getAllBookings(), this.data.getAllMotorcycles()]);
+      this.motoRates = new Map(motos.map((m) => [m.id!, Number(m.ballRate) || 0]));
       this.items = all.sort((a, b) =>
         (b.startDate + b.startTime).localeCompare(a.startDate + a.startTime)
       );
@@ -224,6 +229,8 @@ export class BookingsPage implements OnInit {
       endDate: b.endDate,
       endTime: b.endTime,
       pricePerDay: b.pricePerDay ?? 0,
+      // การจองเก่าที่ไม่เคยเก็บอัตรา: แสดงค่าปัจจุบันของรถ
+      ballRate: b.ballRate ?? this.motoRates.get(b.motorcycleId) ?? 0,
       deliveryFee: b.deliveryFee ?? 0,
       discount: b.discount ?? 0,
       deposit: b.deposit ?? 0,
@@ -248,6 +255,7 @@ export class BookingsPage implements OnInit {
       endDate: f.endDate,
       endTime: f.endTime,
       pricePerDay: num(f.pricePerDay),
+      ballRate: num(f.ballRate),
       deliveryFee: num(f.deliveryFee),
       discount: num(f.discount),
       deposit: num(f.deposit),
@@ -315,6 +323,7 @@ export class BookingsPage implements OnInit {
   private fmt(kind: Kind, v: unknown): string {
     const empty = this.translate.instant('BOOKINGS.EMPTY_VALUE');
     if (kind === 'money') return '฿' + Number(v || 0).toLocaleString();
+    if (kind === 'rate') return Number(v || 0).toString();
     if (kind === 'count') return String(Number(v) || 0);
     if (!v && v !== 0) return empty;
     if (kind === 'channel') return this.translate.instant('CONTACT.' + String(v).toUpperCase());
@@ -387,6 +396,7 @@ export class BookingsPage implements OnInit {
         endDate: cur.endDate,
         endTime: cur.endTime,
         pricePerDay: cur.pricePerDay,
+        ballRate: cur.ballRate,
         deliveryFee: cur.deliveryFee,
         discount: cur.discount,
         deposit: cur.deposit,

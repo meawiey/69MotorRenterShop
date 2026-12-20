@@ -44,6 +44,7 @@ export class BookingPage implements OnInit {
   endDate = todayIso();
   endTime = '09:00';
   pricePerDay: number | null = null;
+  ballRate: number | null = null;
   deliveryFee = 0;
   discount = 0;
   deposit = 500;
@@ -105,6 +106,7 @@ export class BookingPage implements OnInit {
     this.endDate = todayIso();
     this.endTime = '09:00';
     this.pricePerDay = null;
+    this.ballRate = null;
     this.deliveryFee = 0;
     this.discount = 0;
     this.deposit = 500;
@@ -131,7 +133,11 @@ export class BookingPage implements OnInit {
 
   onMotoChange() {
     const m = this.motos.find((x) => x.id === this.selectedMotoId);
-    if (m) this.pricePerDay = m.pricePerDay;
+    if (m) {
+      this.pricePerDay = m.pricePerDay;
+      // ค่าเริ่มต้นดึงจากรถ แก้ไขเฉพาะการจองนี้ได้
+      this.ballRate = Number(m.ballRate) || 0;
+    }
   }
 
   busyBookingsForSelected(): Booking[] {
@@ -201,6 +207,7 @@ export class BookingPage implements OnInit {
         endDate: this.endDate,
         endTime: this.endTime,
         pricePerDay: this.pricePerDay || 0,
+        ballRate: Math.max(0, Number(this.ballRate) || 0),
         totalDays: this.totalDays,
         deliveryFee: this.deliveryFee || 0,
         discount: this.discount || 0,

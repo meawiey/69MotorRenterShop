@@ -18,6 +18,7 @@ export interface Booking {
   endDate: string;     // ISO date (YYYY-MM-DD)
   endTime: string;     // HH:mm
   pricePerDay: number; // แก้ไขได้ ค่าเริ่มต้นดึงจากรถ
+  ballRate?: number;   // อัตราส่วนบอลของการจองนี้ (เช่น 0.125) ค่าเริ่มต้นดึงจากรถ แก้ได้ ไม่มี = ใช้ค่าของรถ
   totalDays: number;
   deliveryFee: number;    // ค่ารับส่ง
   deposit: number;        // ค่ามัดจำ default 500 (คืนลูกค้าภายหลัง ไม่นับเป็นรายรับ)

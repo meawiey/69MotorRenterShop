@@ -134,7 +134,8 @@
     "HELMETS": "Helmets",
     "FUEL_FINE": "Fuel fine",
     "FUEL_FINE_DATE": "Fine date",
-    "FUEL_FINE_HINT": "Goes to the shop"
+    "FUEL_FINE_HINT": "Goes to the shop",
+    "BALL_RATE_HINT": "Defaults to the motorcycle's rate; editable for this booking only (e.g. 0.125)"
   },
   "SEARCH": {
     "TITLE": "Search Availability",

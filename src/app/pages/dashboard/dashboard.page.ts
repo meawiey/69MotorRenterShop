@@ -1,7 +1,7 @@
 import { BeDatePipe, formatBe, formatBeMonth } from '../../core/be-date.pipe';
 import { RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { IonIcon, IonBadge, IonSpinner } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
@@ -13,12 +13,15 @@ import { DataService } from '../../core/data.service';
 import { FirebaseService } from '../../core/firebase.service';
 import { Motorcycle } from '../../models/motorcycle.model';
 import { Booking } from '../../models/booking.model';
-import { todayIso, isDateWithin, addMonths, diffDays } from '../../core/date-utils';
+import { todayIso, addMonths, diffDays, nowHm } from '../../core/date-utils';
+import { currentBookingOf, hasEnded } from '../../core/motorcycle-status';
 import { PageHeaderComponent } from '../../components/page-header/page-header.component';
 
 interface ScheduleItem {
   type: 'pickup' | 'return';
   time: string;
+  /** รายการคืนรถที่เลยเวลาแล้ว (แสดงจาง ๆ ไม่นับในตัวเลข) */
+  done?: boolean;
   motorcycleModel: string;
   motorcyclePlate: string;
   customerName?: string;
@@ -42,7 +45,7 @@ interface InsuranceAlert {
   templateUrl: './dashboard.page.html',
   styleUrls: ['./dashboard.page.scss']
 })
-export class DashboardPage implements OnInit {
+export class DashboardPage implements OnInit, OnDestroy {
   loading = true;
   userEmail = '';
   today = todayIso();
@@ -52,6 +55,9 @@ export class DashboardPage implements OnInit {
   repairCount = 0;
   scheduleToday: ScheduleItem[] = [];
   insuranceAlerts: InsuranceAlert[] = [];
+  private motos: Motorcycle[] = [];
+  private bookings: Booking[] = [];
+  private timer?: ReturnType<typeof setInterval>;
 
   constructor(private data: DataService, private fbSvc: FirebaseService) {
     addIcons({ bicycleOutline, arrowDownCircleOutline, arrowUpCircleOutline, buildOutline, timeOutline, shieldOutline, warningOutline, speedometerOutline });
@@ -60,6 +66,12 @@ export class DashboardPage implements OnInit {
   async ngOnInit() {
     this.userEmail = this.fbSvc.currentUser?.email || '';
     await this.load();
+    // เวลาเดินต่อเนื่อง: คำนวณใหม่ทุกนาที (ไม่ต้องโหลดข้อมูลใหม่) เพื่อให้ตัวเลขเปลี่ยนเมื่อถึงเวลาคืนรถ
+    this.timer = setInterval(() => this.compute(), 60_000);
+  }
+
+  ngOnDestroy() {
+    if (this.timer) clearInterval(this.timer);
   }
 
   async load() {
@@ -69,12 +81,24 @@ export class DashboardPage implements OnInit {
       this.data.getAllBookings()
     ]);
 
+    this.motos = motos;
+    this.bookings = bookings;
+    this.compute();
+    this.loading = false;
+  }
+
+  /** คำนวณตัวเลขทั้งหมดจากข้อมูลที่โหลดไว้ + เวลาปัจจุบัน */
+  private compute() {
+    const motos = this.motos;
+    const bookings = this.bookings;
+    this.today = todayIso();
+    const nowTime = nowHm();
+
     this.repairCount = motos.filter((m) => m.status === 'repair').length;
 
+    // รถที่ยังไม่ว่าง = มีการจองคร่อมวันนี้ที่ยังไม่ถึงเวลาคืน (ฝั่งวันเริ่มคิดระดับวันเหมือนเดิม)
     const busyMotoIds = new Set(
-      bookings
-        .filter((b) => isDateWithin(this.today, b.startDate, b.endDate))
-        .map((b) => b.motorcycleId)
+      motos.filter((m) => currentBookingOf(m.id, bookings, this.today, nowTime)).map((m) => m.id!)
     );
 
     this.rentedCount = motos.filter((m) => m.status !== 'repair' && busyMotoIds.has(m.id!)).length;
@@ -99,13 +123,11 @@ export class DashboardPage implements OnInit {
         items.push({ type: 'pickup', time: b.startTime, motorcycleModel: b.motorcycleModel, motorcyclePlate: b.motorcyclePlate, customerName: b.customerName });
       }
       if (b.endDate === this.today) {
-        items.push({ type: 'return', time: b.endTime, motorcycleModel: b.motorcycleModel, motorcyclePlate: b.motorcyclePlate, customerName: b.customerName });
+        items.push({ type: 'return', done: hasEnded(b, this.today, nowTime), time: b.endTime, motorcycleModel: b.motorcycleModel, motorcyclePlate: b.motorcyclePlate, customerName: b.customerName });
       }
     });
     items.sort((a, b) => a.time.localeCompare(b.time));
     this.scheduleToday = items;
-
-    this.loading = false;
   }
 
   countPickups(): number {
@@ -113,6 +135,6 @@ export class DashboardPage implements OnInit {
   }
 
   countReturns(): number {
-    return this.scheduleToday.filter((i) => i.type === 'return').length;
+    return this.scheduleToday.filter((i) => i.type === 'return' && !i.done).length;
   }
 }

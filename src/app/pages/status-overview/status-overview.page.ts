@@ -11,7 +11,7 @@ import { DataService } from '../../core/data.service';
 import { LanguageService } from '../../core/language.service';
 import { Motorcycle } from '../../models/motorcycle.model';
 import { Booking } from '../../models/booking.model';
-import { EffectiveStatus, currentBookingOf, effectiveStatus } from '../../core/motorcycle-status';
+import { EffectiveStatus, currentBookingOf, effectiveStatus, isReturnPending } from '../../core/motorcycle-status';
 import { contactLabelKey, receiverLabelKey } from '../../core/booking-options';
 import { isDateWithin, monthDays, todayIso } from '../../core/date-utils';
 import { PageHeaderComponent } from '../../components/page-header/page-header.component';
@@ -78,7 +78,7 @@ export class StatusOverviewPage implements OnInit, OnDestroy {
       status: effectiveStatus(m, bookings, this.today),
       booking: currentBookingOf(m.id, bookings, this.today),
       pickup: bookings.some((b) => b.motorcycleId === m.id && b.startDate === this.today),
-      ret: bookings.some((b) => b.motorcycleId === m.id && b.endDate === this.today),
+      ret: bookings.some((b) => b.motorcycleId === m.id && isReturnPending(b, this.today)),
       cells: []
     }));
     this.buildCalendars();

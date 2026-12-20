@@ -70,3 +70,6 @@
   .schedule-row .moto { flex: 1 1 100%; }
 }
 .kind-tag { margin-left: 6px; font-size: 10px; vertical-align: middle; }
+
+/* คืนรถแล้ว (เลยเวลา) แสดงจางลง */
+.schedule-row.done { opacity: 0.5; .moto, .time { text-decoration: line-through; } }
