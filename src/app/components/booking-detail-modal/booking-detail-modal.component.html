@@ -1,0 +1,67 @@
+<ion-modal class="detail-modal" [isOpen]="open" (didDismiss)="closed.emit()">
+  <ng-template>
+    <div class="dm">
+      <div class="dm-head">
+        <div>
+          <div class="dm-title">{{ title }}</div>
+          <div class="dm-sub" *ngIf="subtitle">{{ subtitle }}</div>
+        </div>
+        <ion-button fill="clear" size="small" (click)="close()">{{ 'SCHEDULE.CLOSE' | translate }}</ion-button>
+      </div>
+
+      <ion-segment class="dm-tabs" [value]="tab" (ionChange)="tab = $any($event).detail.value">
+        <ion-segment-button value="shop"><ion-label>{{ 'SCHEDULE.TAB_SHOP' | translate }}</ion-label></ion-segment-button>
+        <ion-segment-button value="customer"><ion-label>{{ 'SCHEDULE.TAB_CUSTOMER' | translate }}</ion-label></ion-segment-button>
+      </ion-segment>
+
+      <div class="dm-empty" *ngIf="bookings.length === 0">{{ 'DASHBOARD.NO_SCHEDULE' | translate }}</div>
+
+      <div class="dm-card" *ngFor="let b of bookings; let i = index">
+        <div class="dm-moto">{{ b.motorcycleModel }} · {{ b.motorcyclePlate }}</div>
+        <div class="dm-n" *ngIf="bookings.length > 1">{{ 'SCHEDULE.BOOKING_N' | translate:{ n: i + 1 } }}</div>
+        <div class="dm-row"><span>{{ 'SCHEDULE.CUSTOMER' | translate }}</span><strong>{{ b.customerName || '-' }}</strong></div>
+        <div class="dm-row" *ngIf="b.contactChannel || b.contactDetail">
+          <span>{{ 'SCHEDULE.CONTACT' | translate }}</span>
+          <strong><ng-container *ngIf="b.contactChannel">{{ contactLabelKey(b.contactChannel) | translate }} </ng-container>{{ b.contactDetail }}</strong>
+        </div>
+        <div class="dm-row">
+          <span>{{ 'SCHEDULE.PERIOD' | translate }}</span>
+          <strong>{{ b.startDate | beDate }} {{ b.startTime }}<br>→ {{ b.endDate | beDate }} {{ b.endTime }}<br><small>{{ b.totalDays | number:'1.0-1' }} {{ 'COMMON.DAYS' | translate }}</small></strong>
+        </div>
+        <div class="dm-row">
+          <span>{{ 'SCHEDULE.LOCATION' | translate }}</span>
+          <strong>{{ b.deliveryLocation || ('SCHEDULE.NO_PLACE' | translate) }}</strong>
+        </div>
+        <div class="dm-row">
+          <span>{{ 'BOOKING.HELMETS' | translate }}</span>
+          <strong>{{ b.helmets || '-' }}</strong>
+        </div>
+        <div class="dm-row" *ngIf="b.note && tab === 'shop'">
+          <span>{{ 'BOOKING.NOTE' | translate }}</span>
+          <strong class="dm-note">{{ b.note }}</strong>
+        </div>
+        <div class="dm-row" *ngIf="b.fuelFine">
+          <span>{{ 'BOOKING.FUEL_FINE' | translate }}</span>
+          <strong class="warn">฿{{ b.fuelFine | number }}<small> ({{ b.fuelFineDate | beDate }})</small></strong>
+        </div>
+        <!-- มุมมองร้าน: ยอดเงิน (ไม่รวมมัดจำ) + มัดจำแยก / มุมมองลูกค้า: ยอดรวมมัดจำเป็นตัวเลขเดียว -->
+        <div class="dm-row" *ngIf="tab === 'shop'">
+          <span>{{ 'SCHEDULE.MONEY' | translate }}</span>
+          <strong>฿{{ b.totalAmount | number }}<small *ngIf="b.deposit"> · {{ 'SCHEDULE.DEPOSIT' | translate }} ฿{{ b.deposit | number }}</small></strong>
+        </div>
+        <div class="dm-row" *ngIf="tab === 'customer'">
+          <span>{{ 'SCHEDULE.MONEY_WITH_DEPOSIT' | translate }}</span>
+          <strong>฿{{ (b.totalAmount || 0) + (b.deposit || 0) | number }}</strong>
+        </div>
+        <div class="dm-row">
+          <span>{{ 'SCHEDULE.PAYMENT' | translate }}</span>
+          <strong *ngIf="b.paid">{{ 'PAYMENTS.PAID' | translate }} · {{ 'PAYMENTS.PAID_BY' | translate:{ who: (receiverLabelKey(b.receivedBy) | translate) } }}</strong>
+          <strong class="warn" *ngIf="!b.paid">{{ 'SCHEDULE.NOT_PAID' | translate }}</strong>
+        </div>
+        <ion-button *ngIf="canEdit" expand="block" fill="outline" size="small" class="dm-edit" (click)="onEdit(b)">
+          <ion-icon name="create-outline" slot="start"></ion-icon>{{ 'BOOKINGS.EDIT' | translate }}
+        </ion-button>
+      </div>
+    </div>
+  </ng-template>
+</ion-modal>
