@@ -9,7 +9,8 @@ export interface Booking {
   customerName?: string;
   contactChannel?: ContactChannel | ''; // ช่องทางติดต่อ
   contactDetail?: string;               // รายละเอียด เช่น เบอร์โทร / ชื่อไลน์
-  helmets?: number;                     // จำนวนหมวกกันน็อกที่ให้ไป
+  helmets?: string | number;            // หมวกกันน็อกที่ให้ไป (ข้อความ เช่น '2' หรือ '2 ใบ + ผ้าคลุม') ข้อมูลเก่าเป็นตัวเลข
+  note?: string;                        // หมายเหตุ / โน้ตอื่น ๆ ของการจองนี้
   fuelFine?: number;                    // ค่าปรับน้ำมัน (บาท) -> เป็นรายได้ของร้าน/แม่ ไม่รวมใน totalAmount
   fuelFineDate?: string;                // วันที่เพิ่มค่าปรับ (ISO) ใช้เป็นวันที่ในรายงาน
   deliveryLocation?: string;            // สถานที่ส่งรถ / นัดรับ-ส่ง

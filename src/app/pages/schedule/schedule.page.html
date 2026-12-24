@@ -46,53 +46,11 @@
   </div>
 </div>
 
-<ion-modal class="detail-modal" [isOpen]="detailOpen" (didDismiss)="detailOpen = false">
-  <ng-template>
-    <div class="dm">
-      <div class="dm-head">
-        <div>
-          <div class="dm-title">{{ 'SCHEDULE.DETAIL_TITLE' | translate }}</div>
-          <div class="dm-sub" *ngIf="detailMoto">{{ detailMoto.model }} · {{ detailMoto.plate }} · {{ detailDay | beDate }}</div>
-        </div>
-        <ion-button fill="clear" size="small" (click)="detailOpen = false">{{ 'SCHEDULE.CLOSE' | translate }}</ion-button>
-      </div>
-
-      <div class="dm-card" *ngFor="let b of detailBookings; let i = index">
-        <div class="dm-n" *ngIf="detailBookings.length > 1">{{ 'SCHEDULE.BOOKING_N' | translate:{ n: i + 1 } }}</div>
-        <div class="dm-row"><span>{{ 'SCHEDULE.CUSTOMER' | translate }}</span><strong>{{ b.customerName || '-' }}</strong></div>
-        <div class="dm-row" *ngIf="b.contactChannel || b.contactDetail">
-          <span>{{ 'SCHEDULE.CONTACT' | translate }}</span>
-          <strong><ng-container *ngIf="b.contactChannel">{{ contactLabelKey(b.contactChannel) | translate }} </ng-container>{{ b.contactDetail }}</strong>
-        </div>
-        <div class="dm-row">
-          <span>{{ 'SCHEDULE.PERIOD' | translate }}</span>
-          <strong>{{ b.startDate | beDate }} {{ b.startTime }}<br>→ {{ b.endDate | beDate }} {{ b.endTime }}<br><small>{{ b.totalDays | number:'1.0-1' }} {{ 'COMMON.DAYS' | translate }}</small></strong>
-        </div>
-        <div class="dm-row">
-          <span>{{ 'SCHEDULE.LOCATION' | translate }}</span>
-          <strong>{{ b.deliveryLocation || ('SCHEDULE.NO_PLACE' | translate) }}</strong>
-        </div>
-        <div class="dm-row">
-          <span>{{ 'BOOKING.HELMETS' | translate }}</span>
-          <strong>{{ b.helmets || 0 }}</strong>
-        </div>
-        <div class="dm-row" *ngIf="b.fuelFine">
-          <span>{{ 'BOOKING.FUEL_FINE' | translate }}</span>
-          <strong class="warn">฿{{ b.fuelFine | number }}<small> ({{ b.fuelFineDate | beDate }})</small></strong>
-        </div>
-        <div class="dm-row">
-          <span>{{ 'SCHEDULE.MONEY' | translate }}</span>
-          <strong>฿{{ b.totalAmount | number }}<small *ngIf="b.deposit"> · {{ 'SCHEDULE.DEPOSIT' | translate }} ฿{{ b.deposit | number }}</small></strong>
-        </div>
-        <div class="dm-row">
-          <span>{{ 'SCHEDULE.PAYMENT' | translate }}</span>
-          <strong *ngIf="b.paid">{{ 'PAYMENTS.PAID' | translate }} · {{ 'PAYMENTS.PAID_BY' | translate:{ who: (receiverLabelKey(b.receivedBy) | translate) } }}</strong>
-          <strong class="warn" *ngIf="!b.paid">{{ 'SCHEDULE.NOT_PAID' | translate }}</strong>
-        </div>
-        <ion-button expand="block" fill="outline" size="small" class="dm-edit" (click)="editBooking(b)">
-          <ion-icon name="create-outline" slot="start"></ion-icon>{{ 'BOOKINGS.EDIT' | translate }}
-        </ion-button>
-      </div>
-    </div>
-  </ng-template>
-</ion-modal>
+<app-booking-detail-modal
+  [open]="detailOpen"
+  [title]="'SCHEDULE.DETAIL_TITLE' | translate"
+  [subtitle]="detailMoto ? detailMoto.model + ' · ' + detailMoto.plate + ' · ' + (detailDay | beDate) : ''"
+  [bookings]="detailBookings"
+  (closed)="detailOpen = false"
+  (edit)="editBooking($event)">
+</app-booking-detail-modal>

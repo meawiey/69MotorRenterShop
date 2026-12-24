@@ -20,12 +20,12 @@
       <div class="stat-label">{{ 'DASHBOARD.RENTED_TODAY' | translate }}</div>
       <div class="stat-value">{{ rentedCount }}</div>
     </a>
-    <a class="stat-card" routerLink="/status-overview" [queryParams]="{ filter: 'pickup' }">
+    <a class="stat-card clickable" role="button" tabindex="0" (click)="openList('pickup')" (keyup.enter)="openList('pickup')">
       <ion-icon name="arrow-down-circle-outline" color="primary"></ion-icon>
       <div class="stat-label">{{ 'DASHBOARD.PICKUPS_TODAY' | translate }}</div>
       <div class="stat-value">{{ countPickups() }}</div>
     </a>
-    <a class="stat-card" routerLink="/status-overview" [queryParams]="{ filter: 'return' }">
+    <a class="stat-card clickable" role="button" tabindex="0" (click)="openList('return')" (keyup.enter)="openList('return')">
       <ion-icon name="arrow-up-circle-outline" color="tertiary"></ion-icon>
       <div class="stat-label">{{ 'DASHBOARD.RETURNS_TODAY' | translate }}</div>
       <div class="stat-value">{{ countReturns() }}</div>
@@ -61,7 +61,7 @@
       {{ 'DASHBOARD.NO_SCHEDULE' | translate }}
     </div>
 
-    <div class="schedule-row" *ngFor="let item of scheduleToday" [class.done]="item.done">
+    <div class="schedule-row clickable" *ngFor="let item of scheduleToday" [class.done]="item.done" (click)="openItem(item)">
       <ion-badge [color]="item.type === 'pickup' ? 'primary' : 'tertiary'">
         {{ (item.type === 'pickup' ? 'DASHBOARD.PICKUP' : 'DASHBOARD.RETURN') | translate }}
       </ion-badge>
@@ -71,3 +71,12 @@
     </div>
   </div>
 </div>
+
+<app-booking-detail-modal
+  [open]="detailOpen"
+  [title]="detailTitle"
+  [subtitle]="detailSub"
+  [bookings]="detailBookings"
+  (closed)="detailOpen = false"
+  (edit)="editBooking($event)">
+</app-booking-detail-modal>

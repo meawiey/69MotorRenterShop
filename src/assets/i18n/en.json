@@ -135,7 +135,9 @@
     "FUEL_FINE": "Fuel fine",
     "FUEL_FINE_DATE": "Fine date",
     "FUEL_FINE_HINT": "Goes to the shop",
-    "BALL_RATE_HINT": "Defaults to the motorcycle's rate; editable for this booking only (e.g. 0.125)"
+    "BALL_RATE_HINT": "Defaults to the motorcycle's rate; editable for this booking only (e.g. 0.125)",
+    "NOTE": "Note",
+    "NOTE_HINT": "Any other notes for this booking (optional)"
   },
   "SEARCH": {
     "TITLE": "Search Availability",
@@ -223,7 +225,10 @@
     "NOT_PAID": "Not paid yet",
     "NO_PLACE": "Not specified",
     "CLOSE": "Close",
-    "BOOKING_N": "Booking {{n}}"
+    "BOOKING_N": "Booking {{n}}",
+    "TAB_SHOP": "Shop",
+    "TAB_CUSTOMER": "Customer",
+    "MONEY_WITH_DEPOSIT": "Total incl. deposit"
   },
   "COMMON": {
     "SAVE": "Save",

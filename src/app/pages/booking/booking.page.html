@@ -29,7 +29,11 @@
     </ion-item>
 
     <ion-item fill="outline" class="fld">
-      <ion-input type="number" min="0" step="1" [(ngModel)]="helmets" [label]="'BOOKING.HELMETS' | translate" labelPlacement="floating"></ion-input>
+      <ion-input type="text" [(ngModel)]="helmets" [label]="'BOOKING.HELMETS' | translate" labelPlacement="floating"></ion-input>
+    </ion-item>
+
+    <ion-item fill="outline" class="fld">
+      <ion-textarea [(ngModel)]="note" [autoGrow]="true" rows="2" [label]="'BOOKING.NOTE' | translate" [placeholder]="'BOOKING.NOTE_HINT' | translate" labelPlacement="floating"></ion-textarea>
     </ion-item>
 
     <div class="two-col">

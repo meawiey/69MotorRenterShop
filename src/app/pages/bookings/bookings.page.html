@@ -20,6 +20,7 @@
         <span>{{ b.contactDetail }}</span>
       </div>
       <div class="bi-place" *ngIf="b.deliveryLocation">📍 {{ b.deliveryLocation }}</div>
+      <div class="bi-place" *ngIf="b.note">📝 {{ b.note }}</div>
       <div class="bi-extra" *ngIf="b.helmets || b.fuelFine">
         <span *ngIf="b.helmets">🪖 {{ 'BOOKING.HELMETS' | translate }} {{ b.helmets }}</span>
         <span class="fine" *ngIf="b.fuelFine">⛽ {{ 'BOOKING.FUEL_FINE' | translate }} ฿{{ b.fuelFine | number }} <small>({{ b.fuelFineDate | beDate }})</small></span>
@@ -148,7 +149,11 @@
         </div>
 
         <ion-item fill="outline" class="fld">
-          <ion-input type="number" min="0" step="1" [(ngModel)]="form.helmets" [label]="'BOOKING.HELMETS' | translate" labelPlacement="floating"></ion-input>
+          <ion-input type="text" [(ngModel)]="form.helmets" [label]="'BOOKING.HELMETS' | translate" labelPlacement="floating"></ion-input>
+        </ion-item>
+
+        <ion-item fill="outline" class="fld">
+          <ion-textarea [(ngModel)]="form.note" [autoGrow]="true" rows="2" [label]="'BOOKING.NOTE' | translate" [placeholder]="'BOOKING.NOTE_HINT' | translate" labelPlacement="floating"></ion-textarea>
         </ion-item>
 
         <div class="two-col fine-row">

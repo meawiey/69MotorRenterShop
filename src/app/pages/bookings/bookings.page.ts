@@ -7,7 +7,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import {
   IonButton, IonIcon, IonBadge, IonSpinner, IonToast, IonChip, IonModal, IonHeader, IonToolbar,
-  IonTitle, IonButtons, IonContent, IonFooter, IonItem, IonInput, IonSelect, IonSelectOption, IonText,
+  IonTitle, IonButtons, IonContent, IonFooter, IonItem, IonInput, IonTextarea, IonSelect, IonSelectOption, IonText,
   AlertController
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
@@ -27,7 +27,8 @@ interface FormState {
   contactChannel: ContactChannel | '';
   contactDetail: string;
   deliveryLocation: string;
-  helmets: number | string;
+  helmets: string;
+  note: string;
   fuelFine: number | string;
   fuelFineDate: string;
   startDate: string;
@@ -54,7 +55,8 @@ const FIELDS: { key: keyof FormState; label: string; kind: Kind }[] = [
   { key: 'contactChannel', label: 'CONTACT.CHANNEL', kind: 'channel' },
   { key: 'contactDetail', label: 'CONTACT.DETAIL', kind: 'text' },
   { key: 'deliveryLocation', label: 'BOOKING.LOCATION', kind: 'text' },
-  { key: 'helmets', label: 'BOOKING.HELMETS', kind: 'count' },
+  { key: 'helmets', label: 'BOOKING.HELMETS', kind: 'text' },
+  { key: 'note', label: 'BOOKING.NOTE', kind: 'text' },
   { key: 'startDate', label: 'BOOKING.START_DATE', kind: 'date' },
   { key: 'startTime', label: 'BOOKING.START_TIME', kind: 'time' },
   { key: 'endDate', label: 'BOOKING.END_DATE', kind: 'date' },
@@ -77,7 +79,7 @@ const num = (v: number | string | null | undefined) => Math.max(0, Number(v) || 
   imports: [BeDateInputComponent, BeDatePipe, 
     CommonModule, FormsModule, TranslateModule,
     IonButton, IonIcon, IonBadge, IonSpinner, IonToast, IonChip, IonModal, IonHeader, IonToolbar,
-    IonTitle, IonButtons, IonContent, IonFooter, IonItem, IonInput, IonSelect, IonSelectOption, IonText,
+    IonTitle, IonButtons, IonContent, IonFooter, IonItem, IonInput, IonTextarea, IonSelect, IonSelectOption, IonText,
     PageHeaderComponent
   ],
   templateUrl: './bookings.page.html',
@@ -221,7 +223,8 @@ export class BookingsPage implements OnInit {
       contactChannel: b.contactChannel ?? '',
       contactDetail: b.contactDetail ?? '',
       deliveryLocation: b.deliveryLocation ?? '',
-      helmets: b.helmets ?? 0,
+      helmets: String(b.helmets ?? ''),
+      note: b.note ?? '',
       fuelFine: b.fuelFine ?? 0,
       fuelFineDate: b.fuelFineDate ?? '',
       startDate: b.startDate,
@@ -246,7 +249,8 @@ export class BookingsPage implements OnInit {
       contactChannel: f.contactChannel || '',
       contactDetail: (f.contactDetail || '').trim(),
       deliveryLocation: (f.deliveryLocation || '').trim(),
-      helmets: Math.floor(num(f.helmets)),
+      helmets: String(f.helmets ?? '').trim(),
+      note: (f.note || '').trim(),
       fuelFine: num(f.fuelFine),
       // มีค่าปรับ แต่ยังไม่ระบุวันที่ -> ใช้วันนี้ (วันที่เพิ่มค่าปรับ) ไม่มีค่าปรับ -> ไม่เก็บวันที่
       fuelFineDate: num(f.fuelFine) > 0 ? (f.fuelFineDate || todayIso()) : '',
@@ -389,6 +393,7 @@ export class BookingsPage implements OnInit {
         contactDetail: cur.contactDetail,
         deliveryLocation: cur.deliveryLocation,
         helmets: cur.helmets,
+        note: cur.note,
         fuelFine: cur.fuelFine,
         fuelFineDate: cur.fuelFineDate,
         startDate: cur.startDate,

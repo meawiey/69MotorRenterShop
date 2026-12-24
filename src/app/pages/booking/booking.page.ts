@@ -6,7 +6,7 @@ import { ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import {
-  IonItem, IonInput, IonSelect, IonSelectOption, IonButton, IonIcon, IonToast, IonText
+  IonItem, IonInput, IonTextarea, IonSelect, IonSelectOption, IonButton, IonIcon, IonToast, IonText
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { calendarOutline, chevronBackOutline, chevronForwardOutline, saveOutline } from 'ionicons/icons';
@@ -22,7 +22,7 @@ import { PageHeaderComponent } from '../../components/page-header/page-header.co
   standalone: true,
   imports: [BeDateInputComponent, BeDatePipe, 
     CommonModule, FormsModule, TranslateModule,
-    IonItem, IonInput, IonSelect, IonSelectOption, IonButton, IonIcon, IonToast, IonText,
+    IonItem, IonInput, IonTextarea, IonSelect, IonSelectOption, IonButton, IonIcon, IonToast, IonText,
     PageHeaderComponent
   ],
   templateUrl: './booking.page.html',
@@ -37,7 +37,8 @@ export class BookingPage implements OnInit {
   contactChannel: ContactChannel | '' = '';
   contactDetail = '';
   deliveryLocation = '';
-  helmets = 1;
+  helmets = '1';
+  note = '';
   readonly channels = CONTACT_CHANNELS;
   startDate = todayIso();
   startTime = '09:00';
@@ -100,7 +101,8 @@ export class BookingPage implements OnInit {
     this.contactChannel = '';
     this.contactDetail = '';
     this.deliveryLocation = '';
-    this.helmets = 1;
+    this.helmets = '1';
+    this.note = '';
     this.startDate = todayIso();
     this.startTime = '09:00';
     this.endDate = todayIso();
@@ -201,7 +203,8 @@ export class BookingPage implements OnInit {
         contactChannel: this.contactChannel,
         contactDetail: this.contactDetail.trim(),
         deliveryLocation: this.deliveryLocation.trim(),
-        helmets: Math.max(0, Math.floor(Number(this.helmets) || 0)),
+        helmets: String(this.helmets ?? '').trim(),
+        note: this.note.trim(),
         startDate: this.startDate,
         startTime: this.startTime,
         endDate: this.endDate,

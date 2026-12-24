@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
-import { IonButton, IonIcon, IonSpinner, IonModal } from '@ionic/angular/standalone';
+import { IonButton, IonIcon, IonSpinner } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { chevronBackOutline, chevronForwardOutline, createOutline } from 'ionicons/icons';
 import { DataService } from '../../core/data.service';
@@ -13,6 +13,7 @@ import { BeDatePipe } from '../../core/be-date.pipe';
 import { contactLabelKey, receiverLabelKey } from '../../core/booking-options';
 import { LanguageService } from '../../core/language.service';
 import { monthDays, isDateWithin, todayIso, isoToDate } from '../../core/date-utils';
+import { BookingDetailModalComponent } from '../../components/booking-detail-modal/booking-detail-modal.component';
 import { PageHeaderComponent } from '../../components/page-header/page-header.component';
 
 /** ส่วนของการจอง 1 รอบ ที่ทับอยู่ในช่องวัน 1 ช่อง */
@@ -23,7 +24,7 @@ const FRAME_COLORS = 4; // วนสีกรอบ 4 สี ให้การ�
 @Component({
   selector: 'app-schedule',
   standalone: true,
-  imports: [CommonModule, TranslateModule, BeDatePipe, IonButton, IonIcon, IonSpinner, IonModal, PageHeaderComponent],
+  imports: [CommonModule, TranslateModule, BeDatePipe, IonButton, IonIcon, IonSpinner, BookingDetailModalComponent, PageHeaderComponent],
   templateUrl: './schedule.page.html',
   styleUrls: ['./schedule.page.scss']
 })
@@ -98,7 +99,7 @@ export class SchedulePage implements OnInit {
 
   /** ปุ่มแก้ไขใน modal -> ไปหน้าประวัติการจอง และเปิดหน้าแก้ไขของการจองนั้นเลย */
   editBooking(b: Booking) {
-    this.detailOpen = false;
+    // popup ปิดสนิทแล้ว (component รอ dismiss ให้) จึงเปลี่ยนหน้าได้เลย
     this.router.navigate(['/bookings'], { queryParams: { edit: b.id } });
   }
 

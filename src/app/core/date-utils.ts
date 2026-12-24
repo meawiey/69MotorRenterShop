@@ -87,7 +87,7 @@ export function endAfterStart(startDate: string, startTime: string, endDate: str
  *  - ส่วนเกินจากวันเต็มไม่เกิน 2 ชม.  -> ไม่นับเพิ่ม
  *  - เกิน 2 แต่ไม่เกิน 12 ชม.          -> เพิ่มครึ่งวัน (0.5)
  *  - เกิน 12 ชม.                      -> เพิ่ม 1 วัน
- * ขั้นต่ำ 1 วัน (เช่า 5 ชม. ก็คิด 1 วัน) ถ้าวันเวลาไม่ถูกต้อง (คืนก่อนส่ง) คืน 0
+ * ขั้นต่ำ 0.5 วัน (เช่าไม่เกิน 12 ชม. คิดครึ่งวัน เช่น 13:30-17:00 = 0.5 วัน) ถ้าวันเวลาไม่ถูกต้อง (คืนก่อนส่ง) คืน 0
  * เช่น 13:00 -> วันถัดไป 15:00 = 1 วัน, 13:00 -> อีก 2 วัน 19:00 = 2.5 วัน
  */
 export function rentalDays(startDate: string, startTime: string, endDate: string, endTime: string): number {
@@ -98,7 +98,7 @@ export function rentalDays(startDate: string, startTime: string, endDate: string
   const full = Math.floor(minutes / 1440);
   const rem = minutes - full * 1440;
   const extra = rem > 720 ? 1 : rem > 120 ? 0.5 : 0;
-  return Math.max(1, full + extra);
+  return Math.max(0.5, full + extra);
 }
 
 /** เวลาปัจจุบันรูปแบบ HH:mm (เวลาเครื่อง) */

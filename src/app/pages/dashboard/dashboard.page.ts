@@ -1,8 +1,8 @@
 import { BeDatePipe, formatBe, formatBeMonth } from '../../core/be-date.pipe';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { IonIcon, IonBadge, IonSpinner } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import {
@@ -15,6 +15,7 @@ import { Motorcycle } from '../../models/motorcycle.model';
 import { Booking } from '../../models/booking.model';
 import { todayIso, addMonths, diffDays, nowHm } from '../../core/date-utils';
 import { currentBookingOf, hasEnded } from '../../core/motorcycle-status';
+import { BookingDetailModalComponent } from '../../components/booking-detail-modal/booking-detail-modal.component';
 import { PageHeaderComponent } from '../../components/page-header/page-header.component';
 
 interface ScheduleItem {
@@ -25,6 +26,7 @@ interface ScheduleItem {
   motorcycleModel: string;
   motorcyclePlate: string;
   customerName?: string;
+  booking: Booking;
 }
 
 /** ระยะเวลาแจ้งเตือนก่อนหมดอายุ (เดือน) */
@@ -41,7 +43,7 @@ interface InsuranceAlert {
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [BeDatePipe, CommonModule, RouterLink, TranslateModule, IonIcon, IonBadge, IonSpinner, PageHeaderComponent],
+  imports: [BeDatePipe, CommonModule, RouterLink, TranslateModule, IonIcon, IonBadge, IonSpinner, BookingDetailModalComponent, PageHeaderComponent],
   templateUrl: './dashboard.page.html',
   styleUrls: ['./dashboard.page.scss']
 })
@@ -59,7 +61,7 @@ export class DashboardPage implements OnInit, OnDestroy {
   private bookings: Booking[] = [];
   private timer?: ReturnType<typeof setInterval>;
 
-  constructor(private data: DataService, private fbSvc: FirebaseService) {
+  constructor(private data: DataService, private fbSvc: FirebaseService, private router: Router, private translate: TranslateService) {
     addIcons({ bicycleOutline, arrowDownCircleOutline, arrowUpCircleOutline, buildOutline, timeOutline, shieldOutline, warningOutline, speedometerOutline });
   }
 
@@ -120,14 +122,43 @@ export class DashboardPage implements OnInit, OnDestroy {
     const items: ScheduleItem[] = [];
     bookings.forEach((b: Booking) => {
       if (b.startDate === this.today) {
-        items.push({ type: 'pickup', time: b.startTime, motorcycleModel: b.motorcycleModel, motorcyclePlate: b.motorcyclePlate, customerName: b.customerName });
+        items.push({ type: 'pickup', time: b.startTime, motorcycleModel: b.motorcycleModel, motorcyclePlate: b.motorcyclePlate, customerName: b.customerName, booking: b });
       }
       if (b.endDate === this.today) {
-        items.push({ type: 'return', done: hasEnded(b, this.today, nowTime), time: b.endTime, motorcycleModel: b.motorcycleModel, motorcyclePlate: b.motorcyclePlate, customerName: b.customerName });
+        items.push({ type: 'return', done: hasEnded(b, this.today, nowTime), time: b.endTime, motorcycleModel: b.motorcycleModel, motorcyclePlate: b.motorcyclePlate, customerName: b.customerName, booking: b });
       }
     });
     items.sort((a, b) => a.time.localeCompare(b.time));
     this.scheduleToday = items;
+  }
+
+  // ---------- popup รายละเอียด (กดการ์ดส่งรถ/คืนรถ หรือกดแถวในตารางวันนี้) ----------
+  detailOpen = false;
+  detailTitle = '';
+  detailSub = '';
+  detailBookings: Booking[] = [];
+
+  private showDetail(titleKey: string, list: Booking[]) {
+    this.detailTitle = this.translate.instant(titleKey);
+    this.detailSub = formatBe(this.today);
+    this.detailBookings = list;
+    this.detailOpen = true;
+  }
+
+  /** กดการ์ด "ส่งรถ" / "คืนรถ": รายการที่ตรงกับตัวเลขบนการ์ด */
+  openList(type: 'pickup' | 'return') {
+    const list = this.scheduleToday.filter((i) => i.type === type && !i.done).map((i) => i.booking);
+    if (list.length === 0) return;
+    this.showDetail(type === 'pickup' ? 'DASHBOARD.PICKUPS_TODAY' : 'DASHBOARD.RETURNS_TODAY', list);
+  }
+
+  openItem(item: ScheduleItem) {
+    this.showDetail(item.type === 'pickup' ? 'DASHBOARD.PICKUP' : 'DASHBOARD.RETURN', [item.booking]);
+  }
+
+  /** ปุ่มแก้ไขใน popup -> ไปหน้าประวัติการจองและเปิดหน้าแก้ไข (popup ปิดสนิทก่อนแล้ว) */
+  editBooking(b: Booking) {
+    this.router.navigate(['/bookings'], { queryParams: { edit: b.id } });
   }
 
   countPickups(): number {

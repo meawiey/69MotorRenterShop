@@ -73,3 +73,5 @@
 
 /* คืนรถแล้ว (เลยเวลา) แสดงจางลง */
 .schedule-row.done { opacity: 0.5; .moto, .time { text-decoration: line-through; } }
+
+.stat-card.clickable, .schedule-row.clickable { cursor: pointer; }
